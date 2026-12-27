@@ -123,7 +123,10 @@ function go(to: string) {
 }
 /** Toggle between the floor map and the tile list. */
 function viewSwitch(active: 'floor' | 'tiles') {
-  const bar = el('div', 'viewswitch', `<div class="seg"><button data-v="floor" class="${active === 'floor' ? 'on' : ''}">▦ Floor map</button><button data-v="tiles" class="${active === 'tiles' ? 'on' : ''}">☷ Game list</button></div><button class="btn2 small-out">⟵ Palace entrance</button>`, main);
+  const bar = el('div', 'viewswitch', `<div class="seg"><button data-v="floor" class="${active === 'floor' ? 'on' : ''}">▦ Floor map</button><button data-v="tiles" class="${active === 'tiles' ? 'on' : ''}">☷ Game list</button></div><label class="gfx">Graphics <select><option value="auto">Auto</option><option value="high">High</option><option value="low">Low (saves CPU)</option></select></label><button class="btn2 small-out">⟵ Palace entrance</button>`, main);
+  const sel = bar.querySelector('.gfx select') as HTMLSelectElement;
+  sel.value = localStorage.getItem('gf.quality') ?? 'auto';
+  sel.addEventListener('change', () => { if (sel.value === 'auto') localStorage.removeItem('gf.quality'); else localStorage.setItem('gf.quality', sel.value); route(); });
   bar.querySelectorAll<HTMLButtonElement>('[data-v]').forEach((b) => b.addEventListener('click', () => { localStorage.setItem('gf.view', b.dataset.v!); go(b.dataset.v!); }));
   bar.querySelector('.small-out')!.addEventListener('click', () => go('entrance'));
 }

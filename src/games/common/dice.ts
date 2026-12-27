@@ -1,3 +1,4 @@
+import { keepAwake } from '../../v2/perf';
 import * as THREE from 'three';
 import * as CANNON from 'cannon-es';
 import { makeDie, dieTop, dieRotationFor } from '../../assets/models';
@@ -55,6 +56,7 @@ export class DiceRoller {
   }
   update(dt: number) {
     if (!this.resolve) return;
+    keepAwake(300);
     this.world.step(1 / 120, dt, 8);
     this.t += dt;
     for (const { mesh, body } of this.dice) {

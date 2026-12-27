@@ -1,3 +1,4 @@
+import { keepAwake } from './perf';
 import * as THREE from 'three';
 import { Stage } from './stage';
 import { blackjackTable, rouletteTable, rouletteWheel, RL, rlRow, rlCol } from './tables';
@@ -24,8 +25,12 @@ export class FloorMap {
     this.labelsHost = el('div', 'labels', '', host);
     st.scene.add(new THREE.HemisphereLight('#ffe7c4', '#2a1208', 0.9));
     const sun = new THREE.DirectionalLight('#fff0d8', 1.4); sun.position.set(8, 30, 12); sun.castShadow = true;
-    sun.shadow.mapSize.set(4096, 4096); Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 20, bottom: -20, near: 1, far: 80 }); sun.shadow.bias = -0.0004;
+    Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 20, bottom: -20, near: 1, far: 80 }); sun.shadow.bias = -0.0004;
     st.scene.add(sun);
+    // the floor never moves: draw its shadows once, and redraw slowly when nobody is interacting
+    st.shadowLights.push(sun); st.staticShadows = true; st.renderer.shadowMap.autoUpdate = false;
+    st.governor.idleFps = 6;
+    (st as unknown as { applyTier(t: string): void }).applyTier(st.governor.tier);
     this.buildFloor();
     this.buildTables();
     this.ring = new THREE.Mesh(new THREE.RingGeometry(1.9, 2.15, 64), new THREE.MeshBasicMaterial({ color: '#ffd77a', transparent: true, opacity: 0.9, side: THREE.DoubleSide }));
@@ -34,7 +39,7 @@ export class FloorMap {
     st.frame(new THREE.Vector3(0, 0, 1.5), 1.05, 34);
     st.minDist = 4; st.maxDist = 46;
     st.panMode = true; st.bounds = { minX: -30, maxX: 30, minZ: -22, maxZ: 24 };
-    st.onUpdate((_dt, t) => { this.renderLabels(); if (this.ring.visible) (this.ring.material as THREE.MeshBasicMaterial).opacity = 0.6 + 0.35 * Math.sin(t / 200); });
+    st.onUpdate((_dt, t) => { this.renderLabels(); void t; });
     const cv = st.renderer.domElement;
     cv.addEventListener('pointermove', (e) => this.hover(e));
     cv.addEventListener('pointerup', (e) => { if (!st.isTap(e)) return; const s = this.pick(e); if (s) { if (e.pointerType === 'touch' && this.hovered !== s) { this.setHover(s); return; } this.onPick(s.id); } });
@@ -51,7 +56,7 @@ export class FloorMap {
     return o ? this.spots.find((s) => s.id === o!.userData.spotId) ?? null : null;
   }
   private hover(e: PointerEvent) { if (e.pointerType === 'touch') return; this.setHover(this.pick(e)); }
-  private setHover(s: Spot | null) {
+  private setHover(s: Spot | null) { if (s !== this.hovered) keepAwake(150);
     this.hovered = s;
     this.stage.renderer.domElement.style.cursor = s ? 'pointer' : 'grab';
     this.ring.visible = !!s;

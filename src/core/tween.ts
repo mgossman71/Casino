@@ -23,3 +23,6 @@ export function updateTweens(t: number) {
     if (k >= 1) { active.splice(i, 1); tw.done(); }
   }
 }
+
+/** True while any tween is running (used to keep the frame rate up during animations). */
+export const tweensActive = () => active.length > 0;

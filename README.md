@@ -158,3 +158,7 @@ Cards, chips, table layouts and the roulette wheel are generated at high resolut
 
 Single-player games run in the browser, so the server checks every result it is sent: a game can only pay out what its bets could really win (each game's top payout, counted over the last 24 hours), bankroll updates are rate-limited, and a free marker is only issued when a bankroll is below $500. Multiplayer tables (poker and the live tables) are dealt entirely by the server. This stops anyone from simply crediting themselves, but a determined player who edits the game in their browser could still influence single-player results, so treat the leaderboard as friendly competition.
 
+## Performance
+
+The 3D views only redraw as often as needed: up to 60 frames a second while something moves (dragging, zooming, dealing, dice), and a few frames a second when the screen is still. Graphics quality is chosen automatically and steps down if a computer can't keep up. Players can also pick **Graphics: Low (saves CPU)** above the floor map or game list. If the browser is drawing 3D without the graphics card (common on remote desktops and virtual machines, or with hardware acceleration turned off), the game switches to low quality and tells the player how to turn hardware acceleration on.
+

@@ -7,6 +7,7 @@ import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPa
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { pbr, canvas, canvasTex } from './assets';
 import { el } from './ui';
+import { startTier, dprFor, Tier } from './perf';
 
 /**
  * Night-time entrance: an original lakeside Italian-style resort ("Grand Felt Lake Resort")
@@ -26,8 +27,9 @@ export class Entrance {
   private ro: ResizeObserver;
 
   constructor(private host: HTMLElement, onEnter: () => void) {
-    this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-    this.renderer.setPixelRatio(Math.min(devicePixelRatio, matchMedia('(pointer: coarse)').matches ? 1.25 : 1.75));
+    this.renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
+    this.tier = startTier(this.renderer);
+    this.renderer.setPixelRatio(dprFor(this.tier, 1.5));
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 0.95;
     this.renderer.domElement.className = 'entrance-canvas';
@@ -40,12 +42,14 @@ export class Entrance {
     this.buildPromenade();
     this.buildResort();
     this.buildSkyline();
-    this.fountains = new FountainShow(this.scene);
+    this.fountains = new FountainShow(this.scene, { high: 0.6, medium: 0.4, low: 0.22 }[this.tier]);
     this.lights();
 
-    this.composer = new EffectComposer(this.renderer);
+    this.composer = new EffectComposer(this.renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: this.tier === 'high' ? 4 : 0 }));
     this.composer.addPass(new RenderPass(this.scene, this.camera));
-    this.composer.addPass(new UnrealBloomPass(new THREE.Vector2(1, 1), 0.4, 0.5, 0.88));
+    this.bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.4, 0.5, 0.88);
+    this.bloom.enabled = this.tier !== 'low';
+    this.composer.addPass(this.bloom);
     this.composer.addPass(new OutputPass());
 
     this.overlay = el('div', 'entrance-ui', `
@@ -60,10 +64,16 @@ export class Entrance {
     this.overlay.querySelector('.ent-enter')!.addEventListener('click', () => { this.music.fadeOut(); onEnter(); });
 
     this.ro = new ResizeObserver(() => this.resize()); this.ro.observe(host); this.resize();
-    let last = performance.now();
+    let last = performance.now(), slow = 0;
     this.renderer.setAnimationLoop((now) => {
       if (this.disposed) return;
-      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      // water reads fine at 30-40 fps: don't redraw at the monitor's full refresh rate
+      const fps = this.tier === 'high' ? 40 : this.tier === 'medium' ? 30 : 20;
+      const gap = now - last;
+      if (gap < 1000 / fps - 3) return;
+      const dt = Math.min(0.05, gap / 1000); last = now;
+      // keep falling behind: step quality down
+      if (gap < 500) { slow = gap > 1600 / fps ? slow + 1 : Math.max(0, slow - 1); if (slow > 60 && this.tier !== 'low') { slow = 0; this.setTier(this.tier === 'high' ? 'medium' : 'low'); } }
       const t = (now - this.t0) / 1000;
       // standing at the promenade rail, slowly drifting along it
       this.camera.position.set(Math.sin(t * 0.03) * 30, 12 + Math.sin(t * 0.05) * 1.5, 128);
@@ -75,6 +85,9 @@ export class Entrance {
     });
   }
   private ripples?: THREE.Texture;
+  private tier: Tier;
+  private bloom: UnrealBloomPass;
+  private setTier(t: Tier) { this.tier = t; this.bloom.enabled = t !== 'low'; this.renderer.setPixelRatio(dprFor(t, 1.5)); this.resize(); this.fountains.setDensity(t === 'low' ? 0.5 : 1); }
   dispose() {
     this.disposed = true; this.music.stop(); this.ro.disconnect();
     this.renderer.setAnimationLoop(null); this.renderer.dispose();
@@ -107,7 +120,7 @@ export class Entrance {
   }
 
   private buildLake() {
-    const lake = new Reflector(new THREE.PlaneGeometry(1400, 420), { clipBias: 0.003, textureWidth: 1536, textureHeight: 768, color: 0x4a5870 });
+    const lake = new Reflector(new THREE.PlaneGeometry(1400, 420), { clipBias: 0.003, textureWidth: this.tier === 'high' ? 1024 : 512, textureHeight: this.tier === 'high' ? 512 : 256, color: 0x4a5870 });
     lake.rotation.x = -Math.PI / 2; lake.position.set(0, 0, -100); this.scene.add(lake);
     const [cv, g] = canvas(512, 512);
     g.fillStyle = 'rgb(128,128,255)'; g.fillRect(0, 0, 512, 512);
@@ -216,9 +229,12 @@ class FountainShow {
   private points: THREE.Points;
   private lights: THREE.PointLight[] = [];
   intensity = 0;
-  constructor(scene: THREE.Scene) {
+  private spawnScale = 1;
+  /** Further thin the spray at runtime (0..1) if the machine can't keep up. */
+  setDensity(k: number) { this.spawnScale = k; }
+  constructor(scene: THREE.Scene, private density = 0.6) {
     let idx = 0;
-    const add = (x: number, z: number, kind: Kind, i: number, n: number) => { const count = kind === 'shooter' ? 900 : kind === 'mist' ? 120 : 300; this.nozzles.push({ x, z, kind, i, n, start: idx, count }); idx += count; };
+    const add = (x: number, z: number, kind: Kind, i: number, n: number) => { const count = Math.round((kind === 'shooter' ? 900 : kind === 'mist' ? 120 : 300) * density); this.nozzles.push({ x, z, kind, i, n, start: idx, count }); idx += count; };
     // sweeping front arc of swaying "oarsmen", a long line of shooters behind, and mist along the arc
     for (let i = 0; i < 96; i++) { const u = i / 95 * 2 - 1; add(u * 190, -10 - u * u * 38, 'oarsman', i, 96); }
     for (let i = 0; i < 26; i++) { const u = i / 25 * 2 - 1; add(u * 170, -62 - u * u * 26, 'shooter', i, 26); }
@@ -229,7 +245,7 @@ class FountainShow {
     geo.setAttribute('position', new THREE.BufferAttribute(this.pos, 3));
     geo.setAttribute('color', new THREE.BufferAttribute(this.col, 3));
     const [cv, g] = canvas(64, 64); const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.3, 'rgba(235,242,255,0.55)'); gr.addColorStop(1, 'rgba(210,225,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
-    this.points = new THREE.Points(geo, new THREE.PointsMaterial({ size: 4.6, map: canvasTex(cv), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexColors: true, sizeAttenuation: true, opacity: 0.15 }));
+    this.points = new THREE.Points(geo, new THREE.PointsMaterial({ size: 4.6 / Math.sqrt(density / 0.6), map: canvasTex(cv), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexColors: true, sizeAttenuation: true, opacity: 0.15 }));
     this.points.frustumCulled = false; scene.add(this.points);
     for (let i = 0; i < 7; i++) { const l = new THREE.PointLight('#e8f0ff', 40, 140, 1.8); l.position.set(-150 + i * 50, 3, -40); scene.add(l); this.lights.push(l); }
   }
@@ -270,7 +286,7 @@ class FountainShow {
     for (const nz of this.nozzles) {
       const pr = this.program(nz, beat);
       if (pr.on) total += pr.speed;
-      let toSpawn = pr.on ? (nz.kind === 'shooter' ? 200 : nz.kind === 'mist' ? 55 : 165) * dt : 0;
+      let toSpawn = pr.on ? (nz.kind === 'shooter' ? 200 : nz.kind === 'mist' ? 55 : 165) * dt * this.density * this.spawnScale : 0;
       const grav = nz.kind === 'mist' ? -2.2 : -9.8;
       for (let k = nz.start; k < nz.start + nz.count; k++) {
         const j = k * 3;

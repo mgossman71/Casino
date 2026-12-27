@@ -3,7 +3,7 @@ import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
-import { SMAAPass } from 'three/examples/jsm/postprocessing/SMAAPass.js';
+import { Governor, Tier, dprFor, startTier } from './perf';
 import { updateTweens, tween } from '../core/tween';
 
 /**
@@ -58,8 +58,7 @@ export class Stage {
   /** Long press (touch) acts like right-click: removes a chip. */
   isLongPress(e: PointerEvent) { return e.pointerType !== 'mouse' && performance.now() - this.downAt > 550; }
   constructor(public host: HTMLElement) {
-    this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-    this.renderer.setPixelRatio(Math.min(devicePixelRatio, matchMedia('(pointer: coarse)').matches ? 1.5 : 2));
+    this.renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true, powerPreference: 'high-performance' });
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.0;
     this.renderer.shadowMap.enabled = true;
@@ -76,14 +75,17 @@ export class Stage {
     // warm key light over the table (like a pendant lamp) + soft fill
     const key = new THREE.SpotLight('#fff1dc', 24, 9, 0.7, 0.75, 1.6);
     key.position.set(0.3, 3.4, 0.9); key.target.position.set(0, 0, 0.2);
+    this.key = key;
     key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0004; key.shadow.normalBias = 0.03; key.shadow.camera.near = 1; key.shadow.camera.far = 6;
     this.scene.add(key, key.target);
     const rim = new THREE.DirectionalLight('#ffd7a8', 0.6); rim.position.set(-2, 2.5, -2); this.scene.add(rim);
 
-    this.composer = new EffectComposer(this.renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }));
+    // one anti-aliasing method (MSAA on the render target); fewer samples on slower tiers
+    const t0 = startTier(this.renderer);
+    this.composer = new EffectComposer(this.renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: t0 === 'high' ? 4 : t0 === 'medium' ? 2 : 0 }));
     this.composer.addPass(new RenderPass(this.scene, this.camera));
-    this.composer.addPass(new SMAAPass());
     this.composer.addPass(new OutputPass());
+    this.governor = new Governor(this.renderer, (tier) => this.applyTier(tier));
 
     const el = this.renderer.domElement;
     el.style.touchAction = 'none'; // the stage handles its own touch gestures
@@ -129,15 +131,39 @@ export class Stage {
 
     new ResizeObserver(() => this.resize()).observe(host);
     this.resize();
-    let last = performance.now();
     this.renderer.setAnimationLoop((t) => {
-      const dt = Math.min(0.05, (t - last) / 1000); last = t;
+      // draw only as often as needed: up to 60 fps while something moves, a low rate when idle
+      const dt = this.governor.shouldRender(t);
+      if (!dt) return;
       updateTweens(t);
       for (const u of this.updaters) u(dt, t);
       this.updateCamera();
       this.composer.render();
+      if (this.staticShadows) this.renderer.shadowMap.needsUpdate = false;
     });
   }
+  governor!: Governor;
+  private key?: THREE.SpotLight;
+  /** Scenes that never move (the floor map) can draw shadows once instead of every frame. */
+  staticShadows = false;
+  /** Extra shadow-casting lights (e.g. the floor map's sun), resized with the tier. */
+  shadowLights: THREE.Light[] = [];
+  private applyTier(tier: Tier) {
+    this.renderer.setPixelRatio(dprFor(tier, matchMedia('(pointer: coarse)').matches ? 1.5 : 2));
+    this.renderer.shadowMap.enabled = tier !== 'low';
+    this.renderer.shadowMap.type = tier === 'high' ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
+    const size = tier === 'high' ? 2048 : 1024;
+    for (const l of [this.key, ...this.shadowLights]) {
+      const sh = (l as THREE.SpotLight | undefined)?.shadow; if (!sh) continue;
+      const s = l === this.key ? size : size * 2;
+      if (sh.mapSize.x !== s) { sh.mapSize.set(s, s); sh.map?.dispose(); sh.map = null; }
+    }
+    this.renderer.shadowMap.needsUpdate = true;
+    this.scene.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined; if (m) (Array.isArray(m) ? m : [m]).forEach((x) => (x.needsUpdate = true)); });
+    if (this.composer) this.resize();
+  }
+  /** Ask for a fresh frame soon (e.g. after changing the scene while idle). */
+  invalidate() { this.renderer.shadowMap.needsUpdate = true; }
   minDist = 1.2; maxDist = 4;
   /** Set the hero framing: look at `target` from yaw/pitch (radians) and distance. */
   frame(target: THREE.Vector3, pitch: number, dist: number, yaw = 0) { this.target.copy(target); this.base = { yaw, pitch, dist }; this.minDist = dist * 0.45; this.maxDist = dist * 1.6; }
