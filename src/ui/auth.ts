@@ -15,7 +15,7 @@ export async function ensureLoggedIn(): Promise<Me> {
         const su = await api<{ open: boolean; remainingToday: number }>('/api/signup').catch(() => ({ open: false, remainingToday: 0 }));
         inviteInfo = !su.open ? '<p class="err">Open sign-ups are closed right now. You can still join with an invite code from a member.</p>'
           : su.remainingToday <= 0 ? '<p class="err">Sign-ups are full for today. Come back tomorrow, or join now with an invite code from a member.</p>'
-          : `<p class="ok">Pick a username and password to join. You start with $1,000,000 in play money.${su.remainingToday <= 5 ? ` Only ${su.remainingToday} spot${su.remainingToday === 1 ? '' : 's'} left today.` : ''}</p>`;
+          : `<p class="ok">Pick a username and password to join. You start with $2,000,000 in play money.${su.remainingToday <= 5 ? ` Only ${su.remainingToday} spot${su.remainingToday === 1 ? '' : 's'} left today.` : ''}</p>`;
       }
       if (mode === 'register' && invite) {
         const v = await api<{ valid: boolean; invitedBy?: string }>(`/api/invite/${encodeURIComponent(invite)}`).catch(() => ({ valid: false, invitedBy: undefined }));

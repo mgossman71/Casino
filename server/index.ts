@@ -14,7 +14,7 @@ import { PokerRoom } from './games/poker';
 import { LiveRouletteRoom, LiveBaccaratRoom, LiveCrapsRoom, LiveBlackjackRoom, RoundRoom } from './games/shared';
 
 const PORT = Number(process.env.PORT ?? 8080);
-const STARTING = 1_000_000;
+const STARTING = 2_000_000;
 const INVITE_DAYS = Number(process.env.INVITE_DAYS ?? 7);
 const DEFAULT_INVITES = Number(process.env.DEFAULT_INVITES ?? 3);
 const COOKIE = 'gf_session';

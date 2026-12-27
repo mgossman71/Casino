@@ -57,16 +57,16 @@ Every game has a coach with three settings: **Off**, **Hints** and **Guided**.
 
 ## Accounts, money and invites
 
-- **Open sign-up with a daily cap.** Anyone can create an account from the **Sign up** tab and starts with $1,000,000 in play money. To protect the server, open sign-ups are capped per day (25 by default; the count resets at midnight server time). When the cap is reached, the form says sign-ups are full for today. Admins can change the cap or close open sign-ups entirely under **Admin → Sign-ups**.
+- **Open sign-up with a daily cap.** Anyone can create an account from the **Sign up** tab and starts with $2,000,000 in play money. To protect the server, open sign-ups are capped per day (25 by default; the count resets at midnight server time). When the cap is reached, the form says sign-ups are full for today. Admins can change the cap or close open sign-ups entirely under **Admin → Sign-ups**.
 - **Invites.** Invite links (`/?invite=CODE`) still work at any time, even when open sign-up is full or closed, and don't count toward the daily cap.
 - **Invite allowance.** Members create invite links up to their allowance (3 by default). Admins have unlimited invites and set each member's allowance.
 - **Admin panel.** Admins can add users, reset passwords (there's no email), edit any player's bankroll (**Admin → Edit bankroll**: set an exact amount or use the quick ± buttons; every change is logged and appears on the player's screen right away), promote or demote admins, and disable accounts. There must always be at least one active admin.
 - **Bankroll and settings** are stored on the server, so they follow members to any device.
-- **Cashier.** Members can take a free $1,000,000 marker (casino credit) when their bankroll is under $50,000.
+- **Cashier.** Members can take a free $2,000,000 marker (casino credit) when their bankroll is under $50,000.
 - **Daily bonus.** The first visit each day pays a login bonus that grows with your streak: $100,000 on day 1 up to $1,000,000 on day 7, then the cycle repeats. Missing a day starts the streak over. The day changes at midnight on the server's clock.
 - **Daily spin.** One free wheel spin a day (the 🎁 button by your bankroll), paying $50,000 to $2,000,000. The server picks the result.
 - **Free refill.** When your bankroll plus table chips drops under $10,000, you can take a free top-up to $250,000, once every 4 hours.
-- **Leaderboard.** Ranks members by lifetime result (bankroll minus the starting $1,000,000 minus markers).
+- **Leaderboard.** Ranks members by lifetime result (bankroll minus the starting $2,000,000 minus markers).
 - **Chips at the poker table** are saved in the database and returned to the member's bankroll if the server stops or crashes.
 
 All money is play money. There is no real-money gambling.

@@ -13,7 +13,7 @@ CREATE TABLE IF NOT EXISTS users (
   username TEXT NOT NULL UNIQUE COLLATE NOCASE,
   pass_hash TEXT NOT NULL,
   role TEXT NOT NULL DEFAULT 'player',
-  cash REAL NOT NULL DEFAULT 1000000,
+  cash REAL NOT NULL DEFAULT 2000000,
   markers REAL NOT NULL DEFAULT 0,
   invites_left INTEGER NOT NULL DEFAULT 3,
   prefs TEXT NOT NULL DEFAULT '{}',
@@ -73,6 +73,18 @@ if (!db.prepare("SELECT 1 FROM meta WHERE key = 'economy_v2'").get()) {
     for (const u of users) log.run(u.id, Date.now());
     db.prepare('UPDATE users SET cash = ROUND(cash + 990000, 2)').run();
     db.prepare("INSERT INTO meta (key, value) VALUES ('economy_v2', ?)").run(String(Date.now()));
+  });
+}
+
+// One-time migration: starting bankroll raised from $1,000,000 to $2,000,000.
+// Existing players get the difference so their leaderboard result (cash − start − markers) is unchanged.
+if (!db.prepare("SELECT 1 FROM meta WHERE key = 'economy_v3'").get()) {
+  tx(() => {
+    const users = db.prepare('SELECT id FROM users').all() as { id: number }[];
+    const log = db.prepare("INSERT INTO ledger (user_id, t, game, kind, amount, note) VALUES (?, ?, 'cage', 'grant', 1000000, 'start raised to 2M')");
+    for (const u of users) log.run(u.id, Date.now());
+    db.prepare('UPDATE users SET cash = ROUND(cash + 1000000, 2)').run();
+    db.prepare("INSERT INTO meta (key, value) VALUES ('economy_v3', ?)").run(String(Date.now()));
   });
 }
 
