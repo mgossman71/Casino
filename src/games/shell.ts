@@ -322,7 +322,7 @@ export abstract class Shell {
 export function basicTutorial(intro: string, bet: string, play: string, outro: string, dealBtn = 'deal'): TutorialStep[] {
   return [
     { text: intro },
-    { text: 'Choose a chip value from the rack at the bottom (the selected chip is highlighted), then <b>click a betting spot on the felt</b> to place it. Right-click a spot to remove a chip. Hover over any spot to learn what it is.', highlight: '.chip-rack' },
+    { text: 'Choose a chip value from the rack at the bottom (the selected chip is highlighted), then <b>click a betting spot on the felt</b> to place it. Right-click (or long-press on a phone) a spot to remove a chip. Hover over any spot to learn what it is.', highlight: '.chip-rack' },
     { text: bet, waitFor: 'bet' },
     { text: play, highlight: `.g-b-${dealBtn}`, waitFor: 'roundEnd' },
     { text: outro },

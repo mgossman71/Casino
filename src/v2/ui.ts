@@ -21,13 +21,17 @@ export function confirm2(title: string, body: string, ok = 'Do it anyway', cance
 
 export function topbar(root: HTMLElement, bank: Bankroll, nav: (to: string) => void, extra: { onOnline: () => void; onCage: () => void; onStats: () => void; onLeaders: () => void; onInvite: () => void; onAdmin?: () => void; onAccount: () => void; onHelp: () => void; onLogout: () => void }) {
   const bar = el('div', 'topbar', `
+    <button class="menubtn" aria-label="Menu">☰</button>
     <div class="brand" data-go="lobby"><div class="mark">♠</div><div>GRAND FELT<small>CASINO</small></div></div>
     <nav class="nav"><a data-go="lobby">♣ PLAY</a><a data-k="lb">♛ RANKS</a><a data-k="stats">◷ STATS</a><a data-k="inv">✉ INVITE</a><a data-k="cage">⛁ CASHIER</a>${extra.onAdmin ? '<a data-k="admin">⚙ ADMIN</a>' : ''}<a data-k="help">? HELP</a></nav>
     <div class="spacer"></div>
     <span class="pill" data-k="online"><span class="dot"></span><span class="n">0</span> online</span>
     <div class="balance" title="Your bankroll"><span class="lbl">BANKROLL</span><b class="cash">$0</b></div>
-    <button class="userbtn" data-k="acct" title="Account settings"><span class="uico">♛</span>${esc(bank.me.username)}${bank.me.role === 'admin' ? ' <small>admin</small>' : ''}</button>
-    <button class="logout" data-k="logout" title="Log out">⏻ Log out</button>`, root);
+    <button class="userbtn" data-k="acct" title="Account settings"><span class="uico">♛</span><span class="un">${esc(bank.me.username)}</span>${bank.me.role === 'admin' ? ' <small>admin</small>' : ''}</button>
+    <button class="logout" data-k="logout" title="Log out">⏻ <span class="lt">Log out</span></button>`, root);
+  const navEl = bar.querySelector('.nav') as HTMLElement;
+  bar.querySelector('.menubtn')!.addEventListener('click', (e) => { e.stopPropagation(); navEl.classList.toggle('open'); });
+  addEventListener('click', () => navEl.classList.remove('open'));
   bar.querySelectorAll<HTMLElement>('[data-go]').forEach((a) => a.addEventListener('click', () => nav(a.dataset.go!)));
   const map: Record<string, () => void> = { logout: extra.onLogout, lb: extra.onLeaders, stats: extra.onStats, inv: extra.onInvite, cage: extra.onCage, admin: extra.onAdmin ?? (() => {}), help: extra.onHelp, online: extra.onOnline, acct: extra.onAccount };
   bar.querySelectorAll<HTMLElement>('[data-k]').forEach((a) => a.addEventListener('click', () => map[a.dataset.k!]?.()));

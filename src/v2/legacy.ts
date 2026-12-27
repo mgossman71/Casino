@@ -41,7 +41,11 @@ export function mountLegacy(stage: Stage, page: ReturnType<typeof legacyPage>, b
   };
   cv.addEventListener('pointermove', (e) => sh.hover(ray(e)));
   cv.addEventListener('pointerleave', () => coach.explain(null));
-  cv.addEventListener('pointerup', (e) => { if (stage.moved < 6) void sh.click(ray(e), e.button === 2); });
+  cv.addEventListener('pointerup', (e) => {
+    if (!stage.isTap(e)) return;
+    if (e.pointerType === 'touch') { sh.hover(ray(e)); setTimeout(() => coach.explain(null), 2600); }
+    void sh.click(ray(e), e.button === 2 || stage.isLongPress(e));
+  });
   cv.addEventListener('contextmenu', (e) => e.preventDefault());
   sh.open(page.right, onLeave);
   return {

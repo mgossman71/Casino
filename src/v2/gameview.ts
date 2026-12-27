@@ -32,7 +32,11 @@ export abstract class GameView {
     const cv = stage.renderer.domElement;
     cv.addEventListener('pointermove', (e) => this.onHover(e));
     cv.addEventListener('pointerleave', () => this.tip.classList.add('hidden'));
-    cv.addEventListener('pointerup', (e) => { if (stage.moved < 6) void this.onClick(e, e.button === 2); });
+    cv.addEventListener('pointerup', (e) => {
+      if (!stage.isTap(e)) return;
+      if (e.pointerType === 'touch') { this.onHover(e); setTimeout(() => this.tip.classList.add('hidden'), 2600); }
+      void this.onClick(e, e.button === 2 || stage.isLongPress(e));
+    });
     cv.addEventListener('contextmenu', (e) => e.preventDefault());
     page.coachMode.querySelectorAll<HTMLButtonElement>('button').forEach((b) => b.addEventListener('click', () => this.setMode(b.dataset.m as Mode)));
   }

@@ -22,9 +22,17 @@ export class Stage {
   private offset = { yaw: 0, pitch: 0 };
   private drag?: { x: number; y: number; yaw: number; pitch: number };
   moved = 0;
+  private downAt = 0;
+  private pointers = new Map<number, { x: number; y: number }>();
+  private pinch?: { d: number; dist: number };
+  private pinchDist() { const [a, b] = [...this.pointers.values()]; return Math.hypot(a.x - b.x, a.y - b.y); }
+  /** True if the last press was a tap (not a drag or pinch). Touch allows a little finger movement. */
+  isTap(e: PointerEvent) { return this.moved < (e.pointerType === 'touch' ? 14 : 6); }
+  /** Long press (touch) acts like right-click: removes a chip. */
+  isLongPress(e: PointerEvent) { return e.pointerType !== 'mouse' && performance.now() - this.downAt > 550; }
   constructor(public host: HTMLElement) {
     this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-    this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    this.renderer.setPixelRatio(Math.min(devicePixelRatio, matchMedia('(pointer: coarse)').matches ? 1.5 : 2));
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.0;
     this.renderer.shadowMap.enabled = true;
@@ -51,7 +59,19 @@ export class Stage {
     this.composer.addPass(new OutputPass());
 
     const el = this.renderer.domElement;
-    el.addEventListener('pointerdown', (e) => { this.drag = { x: e.clientX, y: e.clientY, yaw: this.offset.yaw, pitch: this.offset.pitch }; this.moved = 0; });
+    el.style.touchAction = 'none'; // the stage handles its own touch gestures
+    el.addEventListener('pointerdown', (e) => {
+      this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (this.pointers.size === 2) { this.drag = undefined; this.pinch = { d: this.pinchDist(), dist: this.base.dist }; this.moved = 99; return; }
+      this.drag = { x: e.clientX, y: e.clientY, yaw: this.offset.yaw, pitch: this.offset.pitch }; this.moved = 0; this.downAt = performance.now();
+    });
+    el.addEventListener('pointermove', (e) => {
+      if (!this.pointers.has(e.pointerId)) return;
+      this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (this.pinch && this.pointers.size === 2) this.base.dist = THREE.MathUtils.clamp(this.pinch.dist * (this.pinch.d / Math.max(20, this.pinchDist())), this.minDist, this.maxDist);
+    });
+    const lift = (e: PointerEvent) => { this.pointers.delete(e.pointerId); if (this.pointers.size < 2) this.pinch = undefined; };
+    el.addEventListener('pointerup', lift); el.addEventListener('pointercancel', lift);
     addEventListener('pointermove', (e) => {
       if (!this.drag) return;
       this.moved += Math.abs(e.movementX) + Math.abs(e.movementY);
@@ -59,6 +79,7 @@ export class Stage {
       this.offset.pitch = THREE.MathUtils.clamp(this.drag.pitch + (e.clientY - this.drag.y) * 0.003, -0.35, 0.3);
     });
     addEventListener('pointerup', () => { this.drag = undefined; });
+    addEventListener('pointercancel', () => { this.drag = undefined; });
     el.addEventListener('dblclick', () => this.recenter());
     el.addEventListener('wheel', (e) => { e.preventDefault(); this.base.dist = THREE.MathUtils.clamp(this.base.dist * (1 + Math.sign(e.deltaY) * 0.06), this.minDist, this.maxDist); }, { passive: false });
 
@@ -75,11 +96,12 @@ export class Stage {
   }
   minDist = 1.2; maxDist = 4;
   /** Set the hero framing: look at `target` from yaw/pitch (radians) and distance. */
-  frame(target: THREE.Vector3, pitch: number, dist: number, yaw = 0) { this.target.copy(target); this.base = { yaw, pitch, dist }; this.minDist = dist * 0.55; this.maxDist = dist * 1.4; }
+  frame(target: THREE.Vector3, pitch: number, dist: number, yaw = 0) { this.target.copy(target); this.base = { yaw, pitch, dist }; this.minDist = dist * 0.45; this.maxDist = dist * 1.6; }
   recenter() { const from = { ...this.offset }; void tween(500, (k) => { this.offset.yaw = from.yaw * (1 - k); this.offset.pitch = from.pitch * (1 - k); }); }
   private updateCamera() {
     const yaw = this.base.yaw + this.offset.yaw, pitch = THREE.MathUtils.clamp(this.base.pitch + this.offset.pitch, 0.25, 1.45);
-    const d = this.base.dist;
+    // narrow/portrait screens: pull back so the table's width still fits
+    const d = this.base.dist * Math.pow(Math.max(1, 1.5 / Math.max(0.3, this.camera.aspect)), 0.75);
     this.camera.position.set(this.target.x + Math.sin(yaw) * Math.cos(pitch) * d, this.target.y + Math.sin(pitch) * d, this.target.z + Math.cos(yaw) * Math.cos(pitch) * d);
     this.camera.lookAt(this.target);
   }

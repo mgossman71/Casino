@@ -48,7 +48,7 @@ export class BlackjackView extends GameView {
   guideSteps(): GuideStep[] {
     return [
       { text: '<b>Welcome to Blackjack.</b> Get closer to 21 than the dealer without going over. Number cards count their value, J/Q/K count 10, and an Ace counts 1 or 11.' },
-      { text: 'Choose a chip on the right, then <b>click your betting circle</b> on the felt (the bright one in front of you). Right-click removes a chip.', waitFor: 'bet' },
+      { text: 'Choose a chip on the right, then <b>click your betting circle</b> on the felt (the bright one in front of you). Right-click (or long-press on a phone) removes a chip.', waitFor: 'bet' },
       { text: 'Press <b>Deal</b>.', waitFor: 'deal' },
       { text: 'The dealer shows one card. That <b>upcard</b> drives every decision. The best move is highlighted in green, and the coach explains why. Finish the hand.', waitFor: 'roundEnd' },
       { text: 'That\'s a full round! Hover over the felt to learn what each area means. Switch the coach to <b>Hints</b> whenever you\'re ready to play on your own.' },

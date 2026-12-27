@@ -12,7 +12,8 @@ export class Coach {
     this.panel = el('div', 'coach-panel hidden', root);
     this.tip = el('div', 'tooltip hidden', root);
     this.tutBox = el('div', 'tutorial hidden', root);
-    addEventListener('pointermove', (e) => { this.tip.style.left = e.clientX + 16 + 'px'; this.tip.style.top = e.clientY + 16 + 'px'; });
+    const place = (e: PointerEvent) => { const x = Math.min(e.clientX + 16, innerWidth - 310); this.tip.style.left = Math.max(8, x) + 'px'; this.tip.style.top = Math.min(e.clientY + 16, innerHeight - 140) + 'px'; };
+    addEventListener('pointermove', place); addEventListener('pointerdown', place);
   }
   setEnabled(on: boolean) { this.enabled = on; if (!on) this.panel.classList.add('hidden'); }
 
