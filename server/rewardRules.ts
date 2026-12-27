@@ -1,0 +1,56 @@
+/** Pure reward rules (no database), so they can be unit-tested. */
+export const DAILY_LADDER = [1_000, 1_500, 2_000, 2_500, 3_000, 4_000, 5_000];
+export const REFILL_BELOW = 100;
+export const REFILL_TO = 2_000;
+export const REFILL_COOLDOWN_MS = 4 * 3600e3;
+/** Daily spin wheel: [amount, weight]. Order = segment order on the wheel. */
+export const WHEEL: [number, number][] = [
+  [500, 30], [1_000, 25], [750, 28], [2_500, 10], [1_500, 18], [5_000, 5], [1_000, 25], [25_000, 1], [750, 28], [10_000, 2],
+];
+
+/** Local calendar day as YYYY-MM-DD. */
+export function dayKey(t: number) { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+function prevDay(t: number) { const d = new Date(t); d.setDate(d.getDate() - 1); return dayKey(d.getTime()); }
+
+export interface RewardState { last_claim_day: string | null; streak: number; last_spin_day: string | null; last_refill_at: number | null }
+export const fresh = (): RewardState => ({ last_claim_day: null, streak: 0, last_spin_day: null, last_refill_at: null });
+
+/** Streak the player would have after claiming today. */
+export function nextStreak(s: RewardState, now: number) {
+  return s.last_claim_day === prevDay(now) ? s.streak + 1 : 1;
+}
+export const bonusFor = (streak: number) => DAILY_LADDER[(streak - 1) % DAILY_LADDER.length];
+
+export function status(s: RewardState, cash: number, now: number) {
+  const today = dayKey(now);
+  const claimed = s.last_claim_day === today;
+  const alive = claimed || s.last_claim_day === prevDay(now);
+  const streak = alive ? s.streak : 0;
+  const upcoming = claimed ? s.streak : nextStreak(s, now);
+  const refillIn = s.last_refill_at ? Math.max(0, s.last_refill_at + REFILL_COOLDOWN_MS - now) : 0;
+  return {
+    claimed, streak, nextDay: upcoming, nextBonus: bonusFor(upcoming), ladder: DAILY_LADDER,
+    spinAvailable: s.last_spin_day !== today, wheel: WHEEL.map((w) => w[0]),
+    refillEligible: cash < REFILL_BELOW && refillIn === 0, refillIn, refillBelow: REFILL_BELOW, refillTo: REFILL_TO,
+  };
+}
+
+export function claim(s: RewardState, now: number): { state: RewardState; amount: number; streak: number } | null {
+  if (s.last_claim_day === dayKey(now)) return null;
+  const streak = nextStreak(s, now);
+  return { state: { ...s, last_claim_day: dayKey(now), streak }, amount: bonusFor(streak), streak };
+}
+
+export function spin(s: RewardState, now: number, rand: () => number): { state: RewardState; amount: number; segment: number } | null {
+  if (s.last_spin_day === dayKey(now)) return null;
+  const total = WHEEL.reduce((a, w) => a + w[1], 0);
+  let r = rand() * total, segment = 0;
+  while (segment < WHEEL.length - 1 && r >= WHEEL[segment][1]) { r -= WHEEL[segment][1]; segment++; }
+  return { state: { ...s, last_spin_day: dayKey(now) }, amount: WHEEL[segment][0], segment };
+}
+
+export function refill(s: RewardState, cash: number, now: number): { state: RewardState; amount: number } | null {
+  if (cash >= REFILL_BELOW) return null;
+  if (s.last_refill_at && now - s.last_refill_at < REFILL_COOLDOWN_MS) return null;
+  return { state: { ...s, last_refill_at: now }, amount: Math.round((REFILL_TO - cash) * 100) / 100 };
+}

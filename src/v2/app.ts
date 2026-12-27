@@ -17,6 +17,7 @@ import { legacyPage, mountLegacy } from './legacy';
 import { CardStrip } from './cardstrip';
 import { Entrance } from './entrance';
 import { FloorMap } from './floormap';
+import { initRewards } from './rewards';
 import type { Engine } from '../core/engine';
 import type { Ctx, Shell } from '../games/shell';
 import { ThreeCardPoker } from '../games/threecard/game';
@@ -62,6 +63,7 @@ async function logout() {
   await fetch('/api/logout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' }).catch(() => {});
   location.href = '/';
 }
+initRewards(bank);
 rt.on('presence', (m) => { bar.setOnline((m.online as string[]).length); hud.setOnline(m.online as string[], m.users as { id: number; name: string }[]); });
 hud.onChallenge = (to, game, stake) => rt.send({ t: 'challenge', op: 'send', to, game, stake });
 rt.on('challengeInvite', (m) => hud.challengeInvite(String(m.from), String(m.game), Number(m.stake), Number(m.need), (yes) => rt.send({ t: 'challenge', op: yes ? 'accept' : 'decline', id: m.id })));

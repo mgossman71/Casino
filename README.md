@@ -62,6 +62,9 @@ Every game has a coach with three settings: **Off**, **Hints** and **Guided**.
 - **Admin panel.** Admins can add users, reset passwords (there's no email), adjust bankrolls, promote or demote admins, and disable accounts. There must always be at least one active admin.
 - **Bankroll and settings** are stored on the server, so they follow members to any device.
 - **Cashier.** Members can take a free $10,000 marker (casino credit) if they run low.
+- **Daily bonus.** The first visit each day pays a login bonus that grows with your streak: $1,000 on day 1 up to $5,000 on day 7, then the cycle repeats. Missing a day starts the streak over. The day changes at midnight on the server's clock.
+- **Daily spin.** One free wheel spin a day (the 🎁 button by your bankroll), paying $500 to $25,000. The server picks the result.
+- **Free refill.** When your bankroll plus table chips drops under $100, you can take a free top-up to $2,000, once every 4 hours.
 - **Leaderboard.** Ranks members by lifetime result (bankroll minus the starting $10,000 minus markers).
 - **Chips at the poker table** are saved in the database and returned to the member's bankroll if the server stops or crashes.
 

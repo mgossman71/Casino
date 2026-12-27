@@ -9,6 +9,7 @@ import { hashPassword, verifyPassword, createSession, userForToken, destroySessi
 import { registerRealtime } from './realtime';
 import { addRoom } from './rooms';
 import { refundStrandedChips } from './bank';
+import { rewardStatus, claimDaily, dailySpin, refill } from './rewards';
 import { PokerRoom } from './games/poker';
 import { LiveRouletteRoom, LiveBaccaratRoom, LiveCrapsRoom, LiveBlackjackRoom, RoundRoom } from './games/shared';
 
@@ -285,6 +286,12 @@ app.get('/api/leaderboard', async (req, reply) => {
   const rows = db.prepare(`SELECT username, cash, markers, (cash - ${STARTING} - markers) AS net FROM users WHERE disabled = 0 ORDER BY net DESC LIMIT 25`).all();
   return { leaders: rows };
 });
+
+// ---------- daily rewards ----------
+app.get('/api/rewards', async (req, reply) => { const u = requireUser(req, reply); if (!u) return; return rewardStatus(u.id); });
+app.post('/api/rewards/daily', async (req, reply) => { const u = requireUser(req, reply); if (!u) return; return claimDaily(u.id) ?? reply.code(409).send({ error: 'You already collected today\'s bonus.' }); });
+app.post('/api/rewards/spin', async (req, reply) => { const u = requireUser(req, reply); if (!u) return; return dailySpin(u.id) ?? reply.code(409).send({ error: 'You already spun today. Come back tomorrow!' }); });
+app.post('/api/rewards/refill', async (req, reply) => { const u = requireUser(req, reply); if (!u) return; return refill(u.id) ?? reply.code(409).send({ error: 'A free refill isn\'t available right now.' }); });
 
 // ---------- admin ----------
 app.get('/api/admin/users', async (req, reply) => {
