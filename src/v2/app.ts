@@ -17,7 +17,7 @@ import { legacyPage, mountLegacy } from './legacy';
 import { CardStrip } from './cardstrip';
 import { Entrance } from './entrance';
 import { FloorMap } from './floormap';
-import { initRewards } from './rewards';
+import { initRewards } from '../ui/rewards';
 import type { Engine } from '../core/engine';
 import type { Ctx, Shell } from '../games/shell';
 import { ThreeCardPoker } from '../games/threecard/game';
@@ -134,7 +134,8 @@ function go(to: string) {
 }
 /** Toggle between the floor map and the tile list. */
 function viewSwitch(active: 'floor' | 'tiles') {
-  const bar = el('div', 'viewswitch', `<div class="seg"><button data-v="floor" class="${active === 'floor' ? 'on' : ''}">▦ Floor map</button><button data-v="tiles" class="${active === 'tiles' ? 'on' : ''}">☷ Game list</button></div><label class="gfx">Graphics <select><option value="auto">Auto</option><option value="high">High</option><option value="low">Low (saves CPU)</option></select></label><button class="btn2 small-out">⟵ Palace entrance</button>`, main);
+  const bar = el('div', 'viewswitch', `<div class="seg"><button data-v="floor" class="${active === 'floor' ? 'on' : ''}">▦ Floor map</button><button data-v="tiles" class="${active === 'tiles' ? 'on' : ''}">☷ Game list</button></div><label class="gfx">Graphics <select><option value="auto">Auto</option><option value="high">High</option><option value="low">Low (saves CPU)</option></select></label><button class="btn2 small-out">⟵ Palace entrance</button><button class="btn2 to-mobile" title="Touch-friendly version for phones and tablets">📱 Mobile version</button>`, main);
+  bar.querySelector('.to-mobile')!.addEventListener('click', () => { localStorage.setItem('gf.mobile', '1'); location.href = '/'; });
   const sel = bar.querySelector('.gfx select') as HTMLSelectElement;
   sel.value = localStorage.getItem('gf.quality') ?? 'auto';
   sel.addEventListener('change', () => { if (sel.value === 'auto') localStorage.removeItem('gf.quality'); else localStorage.setItem('gf.quality', sel.value); floorCache?.dispose(); floorCache = null; route(); });

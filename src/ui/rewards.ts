@@ -1,7 +1,8 @@
 import { api } from '../net/api';
 import type { Bankroll } from '../bank/bankroll';
-import { el, panel, toast2 } from './ui';
-import { fmt } from '../ui/hud';
+import { el, panel, toast2 } from './dom';
+import { fmt } from './fmt';
+import './rewards.css';
 
 interface Status { claimed: boolean; streak: number; nextDay: number; nextBonus: number; ladder: number[]; spinAvailable: boolean; wheel: number[]; refillEligible: boolean; refillIn: number; refillBelow: number; refillTo: number }
 
@@ -14,10 +15,12 @@ function modal(html: string, width = 560) {
 }
 
 /** Daily login bonus, daily spin and broke-refill. */
-export function initRewards(bank: Bankroll) {
-  const bar = document.querySelector('.topbar .balance');
+/** Open the daily spin (if available) from anywhere, e.g. a lobby banner. */
+export function openDailySpin() { (document.querySelector('.rw-gift:not(.hidden)') as HTMLElement | null)?.click() ?? toast2('You already spun today. Come back tomorrow!'); }
+
+export function initRewards(bank: Bankroll, before: Element | null = document.querySelector('.topbar .balance')) {
   const gift = el('button', 'rw-gift hidden', '🎁 <span>Daily Spin</span>'); gift.title = 'Your free daily spin';
-  bar?.parentElement?.insertBefore(gift, bar);
+  before?.parentElement?.insertBefore(gift, before);
   gift.addEventListener('click', () => void openSpin());
   let st: Status | null = null;
   let refillShown = false;

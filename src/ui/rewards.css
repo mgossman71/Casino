@@ -1,0 +1,15 @@
+/* daily rewards */
+.rw-gift { background: linear-gradient(#e8c779, #b88a36); color: #24160a; border: 0; border-radius: 16px; padding: 5px 12px; font-family: Cinzel; font-weight: 700; cursor: pointer; margin-right: 10px; animation: rwpulse 1.6s infinite; }
+@keyframes rwpulse { 50% { box-shadow: 0 0 14px #e8c779; } }
+.rw-back { position: fixed; inset: 0; z-index: 70; display: flex; align-items: center; justify-content: center; }
+.rw h3 { font-family: Cinzel; color: var(--gold-2); text-align: center; }
+.rw-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 14px 0; }
+.rw-day { position: relative; text-align: center; padding: 8px 2px; border: 1px solid var(--line); border-radius: 8px; background: rgba(0,0,0,.3); }
+.rw-day small { display: block; font-size: 11px; color: #bfa77a; } .rw-day b { font-family: Cinzel; font-size: 13px; }
+.rw-day.done { opacity: .55; } .rw-day.today { border-color: var(--gold-2); box-shadow: 0 0 12px #e8c77988; background: rgba(232,199,121,.15); }
+.rw-day i { position: absolute; top: 2px; right: 5px; color: #7fd18b; font-style: normal; }
+.rw-wheelbox { position: relative; width: 280px; height: 280px; margin: 10px auto 16px; }
+.rw-ptr { position: absolute; top: -14px; left: 50%; transform: translateX(-50%); z-index: 2; color: var(--gold-2); font-size: 28px; text-shadow: 0 2px 4px #000; }
+.rw-wheel { width: 100%; height: 100%; border-radius: 50%; border: 6px solid var(--gold); box-shadow: 0 6px 20px #000a; position: relative; transition: transform 4s cubic-bezier(.17,.67,.2,1); }
+.rw-wheel span { position: absolute; left: 50%; top: 50%; width: 70px; margin: -9px 0 0 -35px; text-align: center; font-family: Cinzel; font-size: 13px; font-weight: 700; color: #fff; text-shadow: 0 1px 2px #000; }
+@media (max-width: 600px) { .rw-gift span { display: none; } .rw-days { grid-template-columns: repeat(4, 1fr); } }

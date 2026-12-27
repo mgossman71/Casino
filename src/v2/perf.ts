@@ -97,12 +97,8 @@ export const dprFor = (tier: Tier, max = 2) => {
   return Math.min(devicePixelRatio, tier === 'high' ? max : tier === 'medium' ? Math.min(max, 1.25) : 1);
 };
 
-/** Phones and tablets: far less graphics memory than a computer (iOS kills pages that use too much). */
-export function isMobileDevice() {
-  const f = localStorage.getItem('gf.mobile'); if (f === '1') return true; if (f === '0') return false; // test override
-  const ua = navigator.userAgent;
-  return /iPhone|iPad|iPod|Android/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) || (matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 900);
-}
+import { isMobileDevice } from '../core/device';
+export { isMobileDevice };
 
 /** Free everything a 3D view used (geometry, materials, textures, render targets) and release the WebGL context. */
 export function freeScene(scene: THREE.Scene, renderer: THREE.WebGLRenderer) {

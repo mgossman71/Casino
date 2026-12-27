@@ -1,16 +1,12 @@
 import { Bankroll } from '../bank/bankroll';
 import { esc } from '../ui/auth';
-import { fmt } from '../ui/hud';
-import { tileArt } from './tileart';
-import { loadFonts } from './assets';
+import { fmt } from '../ui/fmt';
+import { el, panel, toast2 } from '../ui/dom';
+export { el, panel, toast2 };
+import { tileArt } from '../art/tileart';
+import { loadFonts } from '../art/canvas';
 
-export function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', html = '', parent?: HTMLElement) { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; parent?.appendChild(e); return e; }
-export function panel(parent: HTMLElement, cls = '', html = '') { const p = el('div', `panel ${cls}`, html, parent); el('i', 'rv', '', p); return p; }
 
-export function toast2(msg: string, ms = 2600) {
-  const t = el('div', 'toast2', msg, document.body);
-  setTimeout(() => (t.style.opacity = '0'), ms); setTimeout(() => t.remove(), ms + 500);
-}
 /** Confirmation styled like the panels. Resolves true for "Do it anyway". */
 export function confirm2(title: string, body: string, ok = 'Do it anyway', cancel = 'Let me reconsider'): Promise<boolean> {
   return new Promise((res) => {
@@ -42,39 +38,9 @@ export function topbar(root: HTMLElement, bank: Bankroll, nav: (to: string) => v
   return { setOnline: (n: number) => ((bar.querySelector('.n') as HTMLElement).textContent = String(n)) };
 }
 
-export interface GameInfo { id: string; name: string; blurb: string; art: string; tone?: string; group: string; tag?: string; limits?: string; badge?: string }
-export const GAMES: GameInfo[] = [
-  { id: 'blackjack', name: 'Blackjack', blurb: 'Beat the dealer to 21. Blackjack pays 3 to 2.', art: '🂡', group: 'Table Games', limits: '$10 – $500K', badge: 'HOT' },
-  { id: 'spanish21', name: 'Spanish 21', blurb: 'No tens in the deck, but player 21 always wins.', art: '🂮', tone: 'blue', group: 'Table Games', limits: '$10 – $500K' },
-  { id: 'baccarat', name: 'Baccarat', blurb: 'Player or Banker: closest to nine wins.', art: '🂹', tone: 'red', group: 'Table Games', limits: '$25 – $1M' },
-  { id: 'minibac', name: 'Mini Baccarat', blurb: 'Baccarat at a cosy half-round table.', art: '🃉', group: 'Table Games', limits: '$10 – $500K' },
-  { id: 'war', name: 'Casino War', blurb: 'High card wins. On a tie, go to war.', art: '🃎', tone: 'blue', group: 'Table Games', limits: '$5 – $500K' },
-  { id: 'threecard', name: 'Three Card Poker', blurb: 'Ante, Play and Pair Plus.', art: '🃁', tone: 'red', group: 'Poker Games', limits: '$5 – $100K' },
-  { id: 'uth', name: "Ultimate Texas Hold'em", blurb: "Hold'em against the dealer. Bet big early.", art: '🂾', group: 'Poker Games', limits: '$5 – $100K' },
-  { id: 'letitride', name: 'Let It Ride', blurb: 'Pull back bets or let them ride to a big hand.', art: '🃛', tone: 'blue', group: 'Poker Games', limits: '$5 – $100K' },
-  { id: 'caribbean', name: 'Caribbean Stud', blurb: 'Five-card stud against the dealer.', art: '🂻', group: 'Poker Games', limits: '$5 – $100K' },
-  { id: 'paigow', name: 'Pai Gow Poker', blurb: 'Split seven cards into two hands.', art: '🃟', tone: 'red', group: 'Poker Games', limits: '$10 – $200K' },
-  { id: 'roulette', name: 'European Roulette', blurb: 'Single zero, 2.7% house edge.', art: '◉', tone: 'red', group: 'Dice & Wheels', limits: '$1 – $100K' },
-  { id: 'roulette-us', name: 'American Roulette', blurb: 'Double zero, the classic Vegas wheel.', art: '◎', group: 'Dice & Wheels', limits: '$1 – $100K' },
-  { id: 'craps', name: 'Craps', blurb: 'The liveliest game on the floor.', art: '⚅', group: 'Dice & Wheels', limits: '$5 – $500K', badge: 'HOT' },
-  { id: 'sicbo', name: 'Sic Bo', blurb: 'Three dice under a glass dome.', art: '⚂', tone: 'blue', group: 'Dice & Wheels', limits: '$5 – $200K' },
-  { id: 'bigsix', name: 'Big Six Wheel', blurb: 'Spin the giant money wheel.', art: '☸', tone: 'red', group: 'Dice & Wheels', limits: '$1 – $50K' },
-  { id: 'slots-0', name: 'Golden Dragon Slots', blurb: 'Five reels, ten lines.', art: '🐉', tone: 'red', group: 'Machines', limits: '$1 – $50K', badge: 'HOT' },
-  { id: 'slots-1', name: 'Lucky Sevens Slots', blurb: 'Classic sevens and cherries.', art: '7', tone: 'blue', group: 'Machines', limits: '$1 – $50K' },
-  { id: 'slots-2', name: "Pharaoh's Gold Slots", blurb: 'Treasures of the Nile.', art: '👑', tone: 'dark', group: 'Machines', limits: '$1 – $50K', badge: 'JACKPOT' },
-  { id: 'slots-3', name: 'Ocean Treasure Slots', blurb: 'Pearls of the deep.', art: '🐚', tone: 'blue', group: 'Machines', limits: '$1 – $50K' },
-  { id: 'vp-jacks', name: 'Jacks or Better', blurb: 'Video poker, 9/6 full pay.', art: '🃏', tone: 'dark', group: 'Machines', limits: '$0.25 – $25K', badge: 'BEST ODDS' },
-  { id: 'vp-deuces', name: 'Deuces Wild', blurb: 'Video poker, all twos wild.', art: '🃂', tone: 'dark', group: 'Machines', limits: '$0.25 – $25K', badge: 'BEST ODDS' },
-  { id: 'vp-dbonus', name: 'Double Bonus Poker', blurb: 'Video poker, big quad payouts.', art: '🃑', tone: 'dark', group: 'Machines', limits: '$0.25 – $25K' },
-  { id: 'keno', name: 'Video Keno', blurb: 'Pick up to ten numbers.', art: '⑧', tone: 'dark', group: 'Machines', limits: '$1 – $2.5K' },
-  { id: 'live-blackjack', name: 'Live Blackjack', blurb: 'Up to seven real players, one dealer.', art: '🂡', group: 'Live with Other Players', tag: 'LIVE', limits: '$10 – $500K', badge: 'NEW' },
-  { id: 'live-roulette', name: 'Live Roulette', blurb: 'Everyone bets on the same spin.', art: '◉', tone: 'red', group: 'Live with Other Players', tag: 'LIVE', limits: '$1 – $100K', badge: 'NEW' },
-  { id: 'live-baccarat', name: 'Live Baccarat', blurb: 'Shared coup, shared suspense.', art: '🂹', tone: 'red', group: 'Live with Other Players', tag: 'LIVE', limits: '$25 – $1M', badge: 'NEW' },
-  { id: 'live-craps', name: 'Live Craps', blurb: 'Take turns as the shooter.', art: '⚅', group: 'Live with Other Players', tag: 'LIVE', limits: '$5 – $500K', badge: 'NEW' },
-  { id: 'holdem-5', name: "Hold'em $250/$500", blurb: 'Limit poker vs real players (bots fill seats).', art: '♠', tone: 'blue', group: 'Poker Room', tag: 'LIVE', limits: 'Buy-in $20K' },
-  { id: 'holdem-10', name: "Hold'em $500/$1K", blurb: 'Limit poker vs real players.', art: '♠', tone: 'blue', group: 'Poker Room', tag: 'LIVE', limits: 'Buy-in $40K' },
-  { id: 'holdem-25', name: "Hold'em $1,250/$2,500", blurb: 'Higher stakes limit poker.', art: '♠', tone: 'blue', group: 'Poker Room', tag: 'LIVE', limits: 'Buy-in $100K' },
-];
+import { GAMES, GameInfo } from '../games/catalog';
+export { GAMES };
+export type { GameInfo };
 
 export function lobby(root: HTMLElement, onPick: (id: string) => void, onChallenge: () => void) {
   const l = el('div', 'lobby', `<h1>Welcome to the House of Gold</h1><p class="lead">Pick a table. Every game has a coach to teach you as you play.</p>`, root);

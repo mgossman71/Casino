@@ -1,0 +1,10 @@
+{
+  "name": "House of Gold Casino",
+  "short_name": "House of Gold",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#140b05",
+  "theme_color": "#140b05",
+  "icons": []
+}

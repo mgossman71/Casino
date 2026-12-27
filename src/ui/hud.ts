@@ -3,9 +3,10 @@ import { api } from '../net/api';
 import { esc } from './auth';
 import { el } from '../coach/coach';
 import { audio } from '../core/audio';
-import { Engine } from '../core/engine';
+import type { Engine } from '../core/engine';
 
-export const fmt = (n: number) => '$' + n.toLocaleString(undefined, { maximumFractionDigits: 2 });
+import { fmt } from './fmt';
+export { fmt };
 
 /** Copy text without blocking (clipboard can hang when the window is unfocused). */
 function copy(text: string, label: string) {

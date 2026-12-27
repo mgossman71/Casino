@@ -135,7 +135,9 @@ npm run build                                                           # type-c
 
 | Path | What's there |
 |---|---|
-| `src/v2/` | The app: lobby, table page, close-up 3D stage (lighting, camera), realistic cards, chips, tables and roulette wheel, and the Blackjack and Roulette views |
+| `src/m/` | The mobile app: touch-first 2D tables for phones and tablets |
+| `src/art/` | Drawings shared by desktop and mobile: card faces, chips, lobby tile art |
+| `src/v2/` | The desktop app: lobby, table page, close-up 3D stage (lighting, camera), realistic cards, chips, tables and roulette wheel, and the Blackjack and Roulette views |
 | `src/games/<game>/rules.ts` | Pure game logic, unit tested |
 | `src/games/<game>/game.ts` | Each game's 3D table and game flow (built on `src/games/shell.ts`) |
 | `src/games/live/` | Clients for the live multiplayer tables |
@@ -160,6 +162,18 @@ Cards, chips, table layouts and the roulette wheel are generated at high resolut
 ## Fair play
 
 Single-player games run in the browser, so the server checks every result it is sent: a game can only pay out what its bets could really win (each game's top payout, counted over the last 24 hours), bankroll updates are rate-limited, and a free marker is only issued when a bankroll is below $50,000. Multiplayer tables (poker and the live tables) are dealt entirely by the server. This stops anyone from simply crediting themselves, but a determined player who edits the game in their browser could still influence single-player results, so treat the leaderboard as friendly competition.
+
+## Phones and tablets
+
+Phones and tablets get a separate **mobile app** at the same address, picked automatically when the page loads (`src/boot.ts`). It shares everything that matters with the desktop version (your account, bankroll, daily rewards, the game rules and the server) but replaces the 3D casino with touch-first 2D tables:
+
+- Portrait layout with a bottom tab bar (Games · Bonus · Ranks · Cashier · More), thumb-sized buttons, a chip tray, coach hints and haptic feedback.
+- A light download (about 85 kB of code, no 3D engine), so it opens fast and stays well within iPhone memory limits.
+- Add it to your home screen (Share → Add to Home Screen) to play full-screen like an app.
+- **Games on mobile so far:** Blackjack and Spanish 21. Other games show "Desktop only · coming soon" and are being added.
+- Switch versions any time: **More → Switch to the desktop version** on mobile, or **📱 Mobile version** above the desktop game list.
+
+The mobile code lives in `src/m/`; drawings shared by both versions (cards, chips, tile art) are in `src/art/`.
 
 ## Performance
 

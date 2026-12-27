@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { canvas, loadFonts, getCanvasLimit, setCanvasLimit } from '../art/canvas';
+export { canvas, loadFonts };
 
 const loader = new THREE.TextureLoader();
 const cache = new Map<string, THREE.Texture>();
@@ -9,13 +11,12 @@ const cache = new Map<string, THREE.Texture>();
  */
 const isPhone = () => { const f = localStorage.getItem('gf.mobile'); if (f) return f === '1'; return /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); };
 let texLimit = isPhone() ? 1024 : Infinity;
-let canvasLimit = isPhone() ? 2048 : Infinity;
 /** Build something with smaller textures (e.g. the overhead floor map). */
 export const phoneTextures = isPhone;
 export function withTextureLimit<T>(limit: number, fn: () => T): T {
-  const a = texLimit, b = canvasLimit;
-  texLimit = Math.min(a, limit); canvasLimit = Math.min(b, limit);
-  try { return fn(); } finally { texLimit = a; canvasLimit = b; }
+  const a = texLimit, b = getCanvasLimit();
+  texLimit = Math.min(a, limit); setCanvasLimit(Math.min(b, limit));
+  try { return fn(); } finally { texLimit = a; setCanvasLimit(b); }
 }
 function shrink(t: THREE.Texture, limit: number) {
   const img = t.image as HTMLImageElement | undefined;
@@ -66,19 +67,4 @@ export function feltMaterial(layout: THREE.Texture) {
   return new THREE.MeshPhysicalMaterial({ map: layout, normalMap: nor, normalScale: new THREE.Vector2(0.22, 0.22), roughness: 0.95, metalness: 0, sheen: 0.6, sheenRoughness: 0.55, sheenColor: new THREE.Color('#3f8f5c') });
 }
 
-let fontsReady: Promise<void> | null = null;
-/** Fonts used on printed felt and cards must be loaded before drawing to canvas. */
-export function loadFonts() {
-  return (fontsReady ??= (async () => {
-    const faces = [new FontFace('Cinzel', 'url(/fonts/Cinzel.ttf)', { weight: '400 900' }), new FontFace('EB Garamond', 'url(/fonts/EBGaramond.ttf)', { weight: '400 800' })];
-    for (const f of faces) { try { document.fonts.add(await f.load()); } catch { /* fall back */ } }
-  })());
-}
-export function canvas(w: number, h: number) {
-  // drawing code keeps using its own coordinates; the canvas is just smaller when over the limit
-  const k = Math.min(1, canvasLimit / Math.max(w, h));
-  const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
-  const g = c.getContext('2d')!; if (k < 1) g.scale(k, k);
-  return [c, g] as const;
-}
 export function canvasTex(c: HTMLCanvasElement) { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; return t; }
