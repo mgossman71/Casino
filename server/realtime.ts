@@ -16,7 +16,12 @@ export function registerRealtime(app: FastifyInstance, currentUser: (req: Fastif
   app.get('/ws', { websocket: true }, (socket, req) => {
     const user = currentUser(req);
     const origin = req.headers.origin;
-    if (!user || (origin && process.env.ALLOWED_ORIGIN && origin !== process.env.ALLOWED_ORIGIN)) { socket.close(4001, 'unauthorized'); return; }
+    const allowed = process.env.ALLOWED_ORIGIN?.trim();
+    if (origin && allowed && origin !== allowed) {
+      app.log.warn(`WebSocket rejected: origin "${origin}" does not match ALLOWED_ORIGIN "${allowed}". Fix ALLOWED_ORIGIN in .env (or leave it empty).`);
+      socket.close(4003, 'origin not allowed'); return;
+    }
+    if (!user) { socket.close(4001, 'unauthorized'); return; }
     const c: Client = { ws: socket, user, joined: new Set() };
     clients.add(c); presence();
     send(c, { t: 'rooms', rooms: [...rooms.values()].filter((r) => !r.disposable).map((r) => ({ id: r.id, kind: r.kind, title: r.title })) });

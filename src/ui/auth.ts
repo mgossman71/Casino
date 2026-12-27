@@ -37,6 +37,8 @@ export async function ensureLoggedIn(): Promise<Me> {
         if (mode === 'register' && f.password !== f.password2) { msg.textContent = 'Passwords don\'t match.'; return; }
         try {
           const r = await api<{ user: Me }>(mode === 'login' ? '/api/login' : '/api/register', { body: mode === 'login' ? { username: f.username, password: f.password } : { code: f.code, username: f.username, password: f.password } });
+          const kept = await fetch('/api/me', { credentials: 'same-origin' }).then((x) => x.ok).catch(() => false);
+          if (!kept) { msg.textContent = location.protocol === 'http:' ? 'Logged in, but your browser rejected the session cookie. This site is on plain http while COOKIE_SECURE=1 (https only). Set COOKIE_SECURE=0 in .env or use https.' : 'Logged in, but your browser rejected the session cookie. Check cookie settings.'; return; }
           if (invite) history.replaceState(null, '', location.pathname);
           root.remove(); resolve(r.user);
         } catch (err) { msg.textContent = (err as Error).message; }
