@@ -1,8 +1,8 @@
 # House of Gold Casino
 
-An invite-only online casino you run yourself: 30 play-money games on realistic 3D tables, a coach that teaches every game as you play, and live tables where members play together or challenge each other head-to-head.
+An online casino you run yourself: 30 play-money games on realistic 3D tables, a coach that teaches the games as you play, and live tables where members play together or challenge each other head-to-head. Phones and tablets get their own touch-first version. Anyone can sign up (with a daily cap you control), and members can also invite friends.
 
-Built with Three.js, TypeScript and Vite, with a Node (Fastify + WebSocket) server and SQLite. One Docker Compose service runs everything.
+Built with TypeScript and Vite (Three.js for the desktop 3D tables, plain 2D for the mobile app), with a Node (Fastify + WebSocket) server and SQLite. One Docker Compose service runs everything.
 
 ![The House of Gold Lake Resort entrance: a fountain show on the lake at night](docs/screenshots/entrance.jpg)
 
@@ -19,7 +19,7 @@ Players arrive at the **House of Gold Lake Resort**: standing at a lakeside prom
 | ![Lobby](docs/screenshots/lobby.jpg) **Lobby.** Pick from 30 games grouped by type. *(Screenshot predates the new picture tiles.)* | ![European Roulette](docs/screenshots/roulette.jpg) **Roulette.** A detailed wheel with a ball that drops into the winning pocket. Every bet is labeled with its amount. |
 | ![Craps](docs/screenshots/craps.jpg) **Craps.** The full layout, physics dice and the ON/OFF puck. | ![Ultimate Texas Hold'em](docs/screenshots/ultimate-texas-holdem.jpg) **Ultimate Texas Hold'em.** The coach estimates your chance of beating the dealer. |
 | ![Video Poker](docs/screenshots/video-poker.jpg) **Video Poker.** The coach checks all 32 possible holds and highlights the best one. | ![Sic Bo](docs/screenshots/sic-bo.jpg) **Sic Bo.** Three dice under a glass dome. Hover any box for its payout and house edge. |
-| ![Live poker room](docs/screenshots/poker-room.jpg) **Live poker room.** Real players at one table, with computer players filling empty seats. | ![Login](docs/screenshots/login.jpg) **Invite-only sign-in.** |
+| ![Live poker room](docs/screenshots/poker-room.jpg) **Live poker room.** Real players at one table, with computer players filling empty seats. | ![Login](docs/screenshots/login.jpg) **Sign-in.** *(Screenshot predates the Sign up tab.)* |
 
 ## Games
 
@@ -31,17 +31,17 @@ Players arrive at the **House of Gold Lake Resort**: standing at a lakeside prom
 | Machines | Video slots (4 themes, ≈93.5% return), Video Poker (Jacks or Better 9/6, Deuces Wild, Double Bonus), Video Keno |
 | Live with other players | Blackjack, Roulette, Baccarat and Craps shared by everyone seated. The server deals, spins and rolls, and pays every player |
 | Poker room | Live limit Texas Hold'em at three stakes. Computer players fill empty seats, there's a 30-second turn timer, and a waiting list when the table is full |
-| Challenges | Click the **● online** counter to challenge a member to **heads-up Hold'em** or a **High-Card Duel**. Private tables open when they accept |
+| Challenges | Challenge a member to **heads-up Hold'em** or a **High-Card Duel** (desktop: click the **● online** counter; mobile: **More → Challenge a player**). Private tables open when they accept |
 
-**How to play:** choose a chip, then click a spot on the felt to bet (right-click removes a chip). Drag to look around the table, scroll to zoom, and press **Recenter** to snap back.
+**How to play (desktop):** choose a chip, then click a spot on the felt to bet (right-click removes a chip). Drag to look around the table, scroll to zoom, and press **Recenter** to snap back.
 
 **Card panel:** every card game shows the cards on the table in large, flat panels so you never have to zoom in. The **top-left** panel shows the **dealer** and **other players** (face-down cards appear as card backs, so you can see how many cards everyone holds). The **bottom-left** panel shows the shared **board** (dashed outline) and **your hand** (gold outline), clearly separate from everyone else's. Every hand is drawn at the same size, and the **Card size** slider above the panels makes all of them bigger or smaller together (your choice is remembered). Use **Hide cards** / **Show cards** to toggle the panels.
 
-**On phones and tablets:** tap to bet, **long-press** to remove a chip, drag to look and **pinch** to zoom. Tap a spot on the felt to see the coach's explanation. The header collapses into a ☰ menu, and the controls stack below the table. Turning the phone sideways gives the table the most room.
+**On phones and tablets** you get the separate mobile app instead; see [Phones and tablets](#phones-and-tablets).
 
 ## The coach
 
-Every game has a coach with three settings: **Off**, **Hints** and **Guided**.
+Every game has a coach. On desktop, Blackjack, Spanish 21 and Roulette have three settings (**Off**, **Hints** and **Guided**); the other games have a **Coach** on/off switch and offer a guided lesson the first time you play. In the mobile app the coach's hint sits above the buttons and the recommended button is marked ★.
 
 - **Best move, with the reason:**
   - Blackjack and Spanish 21: basic strategy.
@@ -51,9 +51,9 @@ Every game has a coach with three settings: **Off**, **Hints** and **Guided**.
   - Pai Gow: the house way to split your cards.
   - Video poker: the exact best hold out of all 32, worked out in the background.
   - Hold'em: your equity (chance of winning) compared with the pot odds.
-- **Bet explainer:** hover over any spot on the felt to see what it covers, what it pays and the house edge.
-- **Mistake warnings:** a confirmation before a move that goes against strategy, or a bet with a high house edge.
-- **Guided lessons:** a step-by-step first round for each game.
+- **Bet explainer (desktop):** hover over any spot on the felt to see what it covers, what it pays and the house edge.
+- **Mistake warnings (desktop):** a confirmation before a move that goes against strategy, or a bet with a high house edge.
+- **Guided lessons (desktop):** a step-by-step first round for each game.
 
 ## Accounts, money and invites
 
@@ -87,6 +87,9 @@ Open **http://localhost:8080**. HTTP and WebSocket share port 8080.
 |---|---|
 | `ADMIN_USERNAME`, `ADMIN_PASSWORD` | Backup admin account, re-applied on every start (optional) |
 | `DEFAULT_INVITES` | Invites each new member gets (default 3) |
+| `PORT` | Port the server listens on (default 8080) |
+| `DB_FILE` | SQLite database path (default `./data/casino.db`; `/data/casino.db` in Docker) |
+| `LOG_LEVEL` | Server log level (default `info`) |
 | `INVITE_DAYS` | How long an invite link stays valid (default 7 days) |
 | `TRUST_PROXY` | Optional. Which reverse proxies may tell the server a visitor's real IP and https status. Default: proxies on this machine or a private network (nginx, Caddy, Docker), so internet visitors can't fake their IP. Set a comma-separated list of addresses/CIDRs, or `true`/`false` |
 | `ALLOWED_ORIGIN` | Optional. The exact address players use to open the site, e.g. `https://casino.yourdomain.com`. Leave empty to allow any address. **Read the warning below** |
@@ -136,15 +139,17 @@ npm run build                                                           # type-c
 
 | Path | What's there |
 |---|---|
+| `src/boot.ts` | Entry point: loads the mobile app on phones and tablets, the desktop app on computers |
 | `src/m/` | The mobile app: touch-first 2D tables for phones and tablets |
 | `src/art/` | Drawings shared by desktop and mobile: card faces, chips, lobby tile art |
 | `src/v2/` | The desktop app: lobby, table page, close-up 3D stage (lighting, camera), realistic cards, chips, tables and roulette wheel, and the Blackjack and Roulette views |
-| `src/games/<game>/rules.ts` | Pure game logic, unit tested |
+| `src/games/catalog.ts` | The list of games shown in both lobbies |
+| `src/games/<game>/rules.ts` | Pure game logic shared by desktop, mobile and the server, unit tested |
 | `src/games/<game>/game.ts` | Each game's 3D table and game flow (built on `src/games/shell.ts`) |
 | `src/games/live/` | Clients for the live multiplayer tables |
 | `src/assets/` | Shared table, felt and machine builders |
-| `src/coach/`, `src/ui/`, `src/bank/`, `src/net/` | Coach, account dialogs, server-backed bankroll, API and WebSocket clients |
-| `server/` | Fastify API: auth, invites, admin, bankroll, and the server-run multiplayer tables (`server/games/`) |
+| `src/coach/`, `src/ui/`, `src/bank/`, `src/net/`, `src/core/` | Coach, login and account dialogs, daily rewards, server-backed bankroll, API and WebSocket clients, audio and device detection |
+| `server/` | Fastify API: auth, sign-up and invites, admin, bankroll, daily rewards (`server/rewards.ts`), and the server-run multiplayer tables (`server/games/`) |
 | `tests/` | Vitest tests |
 
 ## Art & asset credits
@@ -162,7 +167,7 @@ Cards, chips, table layouts and the roulette wheel are generated at high resolut
 
 ## Fair play
 
-Single-player games run in the browser, so the server checks every result it is sent: a game can only pay out what its bets could really win (each game's top payout, counted over the last 24 hours), bankroll updates are rate-limited, and a free marker is only issued when a bankroll is below $50,000. Multiplayer tables (poker and the live tables) are dealt entirely by the server. This stops anyone from simply crediting themselves, but a determined player who edits the game in their browser could still influence single-player results, so treat the leaderboard as friendly competition.
+Single-player games run in the browser, so the server checks every result it is sent: a game can only pay out what its bets could really win (each game's top payout, counted over the last 24 hours), bankroll updates are rate-limited, and a free marker is only issued when a bankroll is below $50,000. Daily bonuses, spins and refills are decided and paid by the server. Multiplayer tables (poker and the live tables) are dealt entirely by the server. This stops anyone from simply crediting themselves, but a determined player who edits the game in their browser could still influence single-player results, so treat the leaderboard as friendly competition.
 
 ## Phones and tablets
 
@@ -180,5 +185,5 @@ The mobile code lives in `src/m/`; drawings shared by both versions (cards, chip
 
 ## Performance
 
-The 3D views only redraw as often as needed: up to 60 frames a second while something moves (dragging, zooming, dealing, dice), and a few frames a second when the screen is still. Graphics quality is chosen automatically and steps down if a computer can't keep up. Players can also pick **Graphics: Low (saves CPU)** above the floor map or game list. If the browser is drawing 3D without the graphics card (common on remote desktops and virtual machines, or with hardware acceleration turned off), the game switches to low quality and tells the player how to turn hardware acceleration on.
+On desktop, the 3D views only redraw as often as needed: up to 60 frames a second while something moves (dragging, zooming, dealing, dice), and a few frames a second when the screen is still. Graphics quality is chosen automatically and steps down if a computer can't keep up. Players can also pick **Graphics: Low (saves CPU)** above the floor map or game list. If the browser is drawing 3D without the graphics card (common on remote desktops and virtual machines, or with hardware acceleration turned off), the game switches to low quality and tells the player how to turn hardware acceleration on.
 
