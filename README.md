@@ -4,9 +4,9 @@ An invite-only online casino you run yourself: 30 play-money games on realistic 
 
 Built with Three.js, TypeScript and Vite, with a Node (Fastify + WebSocket) server and SQLite. One Docker Compose service runs everything.
 
-![The Grand Felt Palace entrance: a Roman-style palace at night with a fountain show](docs/screenshots/entrance.jpg)
+![The Grand Felt Lake Resort entrance: a fountain show on the lake at night](docs/screenshots/entrance.jpg)
 
-Players arrive at the **Grand Felt Palace**, an original Roman-style resort at night with a choreographed fountain show, water sounds and an orchestral score (all generated in real time). **Enter the Casino** opens the **floor map**, a hi-def overhead view of the casino floor: hover a table to highlight it, click to play. Switch to the **Game list** at any time; the choice is remembered.
+Players arrive at the **Grand Felt Lake Resort**: standing at a lakeside promenade at night, they watch a choreographed fountain show (swaying jets, towering shooters and mist across the lake) in front of an original Italianate resort, with water sounds and an orchestral score, all generated in real time. **Enter the Casino** opens the **floor map**, a hi-def overhead view of the casino floor: hover a table to highlight it, click to play. Switch to the **Game list** at any time; the choice is remembered.
 
 ![Casino floor map: every table and machine, clickable](docs/screenshots/floor-map.jpg)
 
@@ -146,7 +146,7 @@ npm run build                                                           # type-c
 |---|---|---|
 | Wood (lacquered cherry, black walnut veneer), leather and velvet textures (`public/textures/`) | [Poly Haven](https://polyhaven.com/textures) | CC0 |
 | `ballroom` HDRI for lighting and reflections (`public/textures/ballroom_1k.hdr`) | [Poly Haven](https://polyhaven.com/a/ballroom) | CC0 |
-| `zwinger_night` HDRI, marble, white sandstone and marble-tile textures for the palace entrance | [Poly Haven](https://polyhaven.com) | CC0 |
+| `zwinger_night` HDRI, marble, white sandstone, marble-tile and clay roof textures for the entrance | [Poly Haven](https://polyhaven.com) | CC0 |
 | Table backdrop (`public/images/rio-casino.jpg`) | ["Rio casino interior"](https://commons.wikimedia.org/wiki/File:Rio_casino_interior.jpg), Wikimedia Commons | CC BY-SA 4.0 (credited in the app footer; shown blurred) |
 | Lobby backdrop (`public/images/lv-slots.jpg`) | ["Casino interior, Las Vegas, Nevada"](https://commons.wikimedia.org/wiki/File:Casino_interior,_Las_Vegas,_Nevada_LCCN2011636120.tif), Carol M. Highsmith, Library of Congress | Public domain |
 | Cinzel and EB Garamond fonts (`public/fonts/`) | [Google Fonts](https://github.com/google/fonts) | SIL Open Font License |
