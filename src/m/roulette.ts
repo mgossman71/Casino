@@ -8,7 +8,7 @@ import { MTable, GameCtx, MGame, sleep, resultBanner, mtoast, sheet, spotChip, o
 
 const MAX = 100_000, MIN = 1;
 
-function drawWheel(cv: HTMLCanvasElement, wheel: number[]) {
+export function drawWheel(cv: HTMLCanvasElement, wheel: number[]) {
   const S = cv.width, g = cv.getContext('2d')!, c = S / 2, R = S / 2 - 6, n = wheel.length, seg = (Math.PI * 2) / n;
   g.clearRect(0, 0, S, S);
   const rim = g.createRadialGradient(c, c * 0.7, 10, c, c, R); rim.addColorStop(0, '#8a5a2a'); rim.addColorStop(1, '#2a1406');
@@ -25,6 +25,23 @@ function drawWheel(cv: HTMLCanvasElement, wheel: number[]) {
   g.beginPath(); g.arc(c, c, R * 0.6, 0, Math.PI * 2); g.fillStyle = cone; g.fill(); g.strokeStyle = '#e8c779'; g.lineWidth = 3; g.stroke();
   g.fillStyle = '#e8c779'; for (let i = 0; i < 4; i++) { g.save(); g.translate(c, c); g.rotate((i * Math.PI) / 2 + 0.3); g.fillRect(-4, -R * 0.48, 8, R * 0.48); g.restore(); }
   g.beginPath(); g.arc(c, c, R * 0.1, 0, Math.PI * 2); g.fill();
+}
+
+/** The phone betting board: zero(s), 1-36 in three columns, columns, dozens and even-money bets. */
+export function rouletteBoard(board: HTMLElement, variant: Variant, add: (id: string) => void, remove: (id: string) => void) {
+  const spots = new Map<string, HTMLElement>();
+  const spot = (parent: HTMLElement, bid: string, label: string, cls: string) => {
+    const s = el('button', `rl-s ${cls}`, `<span>${label}</span>`, parent); spots.set(bid, s);
+    onSpot(s, () => add(bid), () => remove(bid)); return s;
+  };
+  const zeros = el('div', `rl-zeros n${variant === 'eu' ? 1 : 2}`, '', board);
+  spot(zeros, 's0', '0', 'green'); if (variant === 'us') spot(zeros, 's37', '00', 'green');
+  const grid = el('div', 'rl-grid', '', board);
+  for (let r = 0; r < 12; r++) for (let c = 1; c <= 3; c++) { const n = r * 3 + c; spot(grid, `s${n}`, String(n), colorOf(n)); }
+  const cols = el('div', 'rl-row3', '', board); ['col1', 'col2', 'col3'].forEach((k) => spot(cols, k, '2 to 1', 'out'));
+  const doz = el('div', 'rl-row3', '', board); [['d1', '1st 12'], ['d2', '2nd 12'], ['d3', '3rd 12']].forEach(([k, l]) => spot(doz, k, l, 'out'));
+  const even = el('div', 'rl-row3', '', board); [['low', '1–18'], ['even', 'EVEN'], ['red', '◆'], ['black', '◆'], ['odd', 'ODD'], ['high', '19–36']].forEach(([k, l]) => spot(even, k, l, `out ${k === 'red' ? 'redd' : k === 'black' ? 'blackd' : ''}`));
+  return spots;
 }
 
 export function mobileRoulette(ctx: GameCtx, variant: Variant): MGame {
@@ -44,18 +61,7 @@ export function mobileRoulette(ctx: GameCtx, variant: Variant): MGame {
   const cv = t.felt.querySelector('.rl-wheel') as HTMLCanvasElement, ball = t.felt.querySelector('.rl-ball') as HTMLElement, histEl = t.felt.querySelector('.rl-hist') as HTMLElement;
   drawWheel(cv, wheel);
   const board = t.felt.querySelector('.rl-board') as HTMLElement;
-  const spots = new Map<string, HTMLElement>();
-  const spot = (parent: HTMLElement, bid: string, label: string, cls: string) => {
-    const s = el('button', `rl-s ${cls}`, `<span>${label}</span>`, parent); spots.set(bid, s);
-    onSpot(s, () => add(bid), () => remove(bid)); return s;
-  };
-  const zeros = el('div', `rl-zeros n${variant === 'eu' ? 1 : 2}`, '', board);
-  spot(zeros, 's0', '0', 'green'); if (variant === 'us') spot(zeros, 's37', '00', 'green');
-  const grid = el('div', 'rl-grid', '', board);
-  for (let r = 0; r < 12; r++) for (let c = 1; c <= 3; c++) { const n = r * 3 + c; spot(grid, `s${n}`, String(n), colorOf(n)); }
-  const cols = el('div', 'rl-row3', '', board); ['col1', 'col2', 'col3'].forEach((k) => spot(cols, k, '2 to 1', 'out'));
-  const doz = el('div', 'rl-row3', '', board); [['d1', '1st 12'], ['d2', '2nd 12'], ['d3', '3rd 12']].forEach(([k, l]) => spot(doz, k, l, 'out'));
-  const even = el('div', 'rl-row3', '', board); [['low', '1–18'], ['even', 'EVEN'], ['red', '◆'], ['black', '◆'], ['odd', 'ODD'], ['high', '19–36']].forEach(([k, l]) => spot(even, k, l, `out ${k === 'red' ? 'redd' : k === 'black' ? 'blackd' : ''}`));
+  const spots = rouletteBoard(board, variant, (k) => add(k), (k) => remove(k));
 
   const total = () => Object.values(bets).reduce((a, b) => a + b, 0);
   const refresh = () => {

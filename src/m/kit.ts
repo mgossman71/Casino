@@ -94,7 +94,7 @@ export function sheet(title: string, html: string) {
   return { el: back.querySelector('.ms-body') as HTMLElement, close };
 }
 
-export interface GameCtx { bank: Bankroll; host: HTMLElement; back: () => void }
+export interface GameCtx { bank: Bankroll; host: HTMLElement; back: () => void; rt: import('../net/realtime').Realtime }
 export interface MGame { dispose(): void }
 
 /** Show a chip with the amount on a bet spot (or clear it). */
@@ -116,3 +116,58 @@ export function onSpot(spot: HTMLElement, add: () => void, remove: () => void) {
   spot.addEventListener('click', (e) => { e.preventDefault(); if (long) return; buzz(); add(); });
   spot.addEventListener('contextmenu', (e) => { e.preventDefault(); remove(); });
 }
+
+/**
+ * A set of bet spots for tables where bets are placed, then debited all at once when the round starts.
+ * `linked` maps a spot to the spot it mirrors (e.g. UTH { blind: 'ante' }).
+ */
+export class BetSpots {
+  bets: Record<string, number> = {}; last: Record<string, number> = {};
+  spots = new Map<string, HTMLElement>(); locked = false;
+  onChange: () => void = () => {};
+  constructor(private t: MTable, private bank: Bankroll, public lim: { min: number; max: number }, private linked: Record<string, string> = {}, private extraCost: (b: Record<string, number>) => number = () => 0) {}
+  add(parent: HTMLElement, id: string, label: string, sub = '', cls = '') {
+    const s = el('button', `ps-s ${cls}`, `<b>${label}</b>${sub ? `<small>${sub}</small>` : ''}`, parent); this.spots.set(id, s);
+    if (this.linked[id]) s.classList.add('auto');
+    else onSpot(s, () => this.inc(id), () => this.dec(id));
+    return s;
+  }
+  total(b = this.bets) { return Object.values(b).reduce((a, x) => a + x, 0); }
+  private sync() { for (const [dst, src] of Object.entries(this.linked)) { if (this.bets[src]) this.bets[dst] = this.bets[src]; else delete this.bets[dst]; } }
+  inc(id: string) {
+    if (this.locked) return;
+    const n = (this.bets[id] ?? 0) + this.t.chip;
+    if (n > this.lim.max) return mtoast(`Table maximum is ${fmt(this.lim.max)}.`);
+    const next = { ...this.bets, [id]: n }; for (const [d, s] of Object.entries(this.linked)) if (next[s]) next[d] = next[s];
+    if (this.total(next) + this.extraCost(next) > this.bank.cash) return mtoast('Not enough money for this bet.');
+    this.bets[id] = n; this.sync(); audio.chip(1); this.refresh();
+  }
+  dec(id: string) { if (this.locked || !this.bets[id]) return; this.bets[id] = Math.max(0, this.bets[id] - this.t.chip); if (!this.bets[id]) delete this.bets[id]; this.sync(); this.refresh(); }
+  clear() { this.bets = {}; this.refresh(); }
+  rebet() { this.bets = { ...this.last }; this.refresh(); }
+  refresh() { for (const [k, s] of this.spots) spotChip(s, this.bets[k] ?? 0); this.onChange(); }
+  /** Debit everything for a new round. */
+  take(game: string): boolean {
+    const tt = this.total(); if (!tt) return false;
+    if (!this.bank.bet(game, tt)) { mtoast('Not enough money.'); return false; }
+    this.last = { ...this.bets }; this.locked = true; this.t.bet(`In play <b>${fmt(tt)}</b>`); return true;
+  }
+  /** Standard Clear / Rebet / <go> buttons. */
+  buttons(go: { label: string; disabled?: boolean; onClick: () => void }): Action[] {
+    const tt = this.total(), lt = this.total(this.last);
+    return [
+      { id: 'clear', label: 'Clear', disabled: this.locked || !tt, onClick: () => this.clear() },
+      { id: 'rebet', label: 'Rebet', disabled: this.locked || tt > 0 || !lt || lt + this.extraCost(this.last) > this.bank.cash, onClick: () => this.rebet() },
+      { id: 'go', label: go.label, gold: true, disabled: this.locked || !!go.disabled, onClick: go.onClick },
+    ];
+  }
+  end() { this.locked = false; this.bets = {}; this.refresh(); }
+}
+/** Summary line after a round. */
+export function lastLine(t: MTable, net: number, word = 'Last hand') { t.bet(`${word}: <b class="${net >= 0 ? 'pos' : 'neg'}">${net >= 0 ? '+' : '−'}${fmt(Math.abs(net))}</b>`); }
+/** A row of cards with a caption (dealer / player hands). */
+export function handRow(parent: HTMLElement, label: string, cls = '') {
+  const r = el('div', `ph-row ${cls}`, `<h4>${label}</h4><div class="ph-cards"></div><div class="ph-cap"></div>`, parent);
+  return { el: r, cards: r.querySelector('.ph-cards') as HTMLElement, cap: (t: string) => ((r.querySelector('.ph-cap') as HTMLElement).innerHTML = t), clear() { (r.querySelector('.ph-cards') as HTMLElement).innerHTML = ''; (r.querySelector('.ph-cap') as HTMLElement).innerHTML = ''; r.classList.remove('win', 'lose'); } };
+}
+export async function dealTo(box: HTMLElement, c: Card | null, ms = 200) { const e = cardEl(c, 'deal'); box.appendChild(e); audio.card(); await sleep(ms); return e; }
