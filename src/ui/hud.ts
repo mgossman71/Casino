@@ -182,11 +182,9 @@ export class Hud {
   settings() {
     const m = modal('Settings', `
       <label class="slider">Effects volume <input type="range" min="0" max="1" step="0.05" id="s-vol" value="${audio.volume}"></label>
-      <label class="slider">Casino ambience <input type="range" min="0" max="1" step="0.05" id="s-amb" value="${audio.ambience}"></label>
       <label class="slider">Graphics quality <select id="s-q"><option value="high">High (bloom, shadows)</option><option value="low">Low (faster)</option></select></label>`);
     (m.querySelector('#s-q') as HTMLSelectElement).value = this.engine.quality;
     m.querySelector('#s-vol')!.addEventListener('input', (e) => audio.setVolume(Number((e.target as HTMLInputElement).value)));
-    m.querySelector('#s-amb')!.addEventListener('input', (e) => audio.setAmbience(Number((e.target as HTMLInputElement).value)));
     m.querySelector('#s-q')!.addEventListener('change', (e) => this.engine.setQuality((e.target as HTMLSelectElement).value as 'high' | 'low'));
   }
 

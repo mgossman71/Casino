@@ -16,8 +16,6 @@ class Audio {
     this.noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
     const d = this.noiseBuf.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-    this.startCrowd();
-    this.slotChimes();
   }
   setVolume(v: number) { this.volume = v; localStorage.setItem('grandfelt.vol', String(v)); if (this.ctx) this.master.gain.value = v; }
   setAmbience(v: number) { this.ambience = v; localStorage.setItem('grandfelt.amb', String(v)); if (this.ctx) this.amb.gain.value = v; }
@@ -42,30 +40,6 @@ class Audio {
       const g = this.ctx!.createGain(); g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
       o.connect(g).connect(this.sfx); o.start(t); o.stop(t + 0.55);
     });
-  }
-  private startCrowd() {
-    const ctx = this.ctx!;
-    const src = ctx.createBufferSource(); src.buffer = this.noiseBuf; src.loop = true;
-    const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 400; f.Q.value = 0.6;
-    const g = ctx.createGain(); g.gain.value = 0.12;
-    src.connect(f).connect(g).connect(this.amb); src.start();
-    // murmur modulation
-    const lfo = ctx.createOscillator(); lfo.frequency.value = 0.3; const lg = ctx.createGain(); lg.gain.value = 0.04;
-    lfo.connect(lg).connect(g.gain); lfo.start();
-  }
-  private slotChimes() {
-    const tick = () => {
-      if (!this.ctx) return;
-      const ctx = this.ctx; const base = [523, 587, 659, 784, 880][Math.floor(Math.random() * 5)];
-      for (let i = 0; i < 3 + Math.floor(Math.random() * 4); i++) {
-        const t = ctx.currentTime + i * 0.11;
-        const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = base * [1, 1.25, 1.5, 2][i % 4];
-        const g = ctx.createGain(); g.gain.setValueAtTime(0.025, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.4);
-        o.connect(g).connect(this.amb); o.start(t); o.stop(t + 0.45);
-      }
-      setTimeout(tick, 2500 + Math.random() * 6000);
-    };
-    setTimeout(tick, 1500);
   }
 }
 export const audio = new Audio();
