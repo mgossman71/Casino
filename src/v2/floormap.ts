@@ -36,7 +36,7 @@ export class FloorMap {
     st.governor.idleFps = 6;
     (st as unknown as { applyTier(t: string): void }).applyTier(st.governor.tier);
     // seen from far above: 1024 px textures are plenty (the close-up tables use up to 4096)
-    withTextureLimit(isMobileDevice() ? 512 : 1024, () => { this.buildFloor(); this.buildTables(); });
+    withTextureLimit(isMobileDevice() ? 768 : 1024, () => { this.buildFloor(); this.buildTables(); });
     if (isMobileDevice()) { liteMaterials(st.root); st.renderer.shadowMap.enabled = false; st.shadowLights.length = 0; sun.castShadow = false; }
     this.mergeStatic();
     this.ring = new THREE.Mesh(new THREE.RingGeometry(1.9, 2.15, 64), new THREE.MeshBasicMaterial({ color: '#ffd77a', transparent: true, opacity: 0.9, side: THREE.DoubleSide }));

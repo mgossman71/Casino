@@ -31,7 +31,7 @@ export class Entrance {
     // phones get a light version of the scene: no mirror reflection, glow or high-res stone textures
     this.tier = isMobileDevice() ? 'low' : startTier(this.renderer);
     this.lite = this.tier === 'low';
-    this.renderer.setPixelRatio(dprFor(this.tier, 1.5));
+    this.renderer.setPixelRatio(this.lite && isMobileDevice() ? Math.min(devicePixelRatio, 2) : dprFor(this.tier, 1.5));
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 0.95;
     this.renderer.domElement.className = 'entrance-canvas';

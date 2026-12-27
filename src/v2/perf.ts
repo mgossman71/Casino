@@ -91,7 +91,11 @@ export class Governor {
 }
 
 /** Pixel ratio per tier. */
-export const dprFor = (tier: Tier, max = 2) => Math.min(devicePixelRatio, tier === 'high' ? max : tier === 'medium' ? Math.min(max, 1.25) : 1);
+export const dprFor = (tier: Tier, max = 2) => {
+  // phones have small, very dense screens: render at 2x (cheap: a few MB) so it stays sharp
+  if (isMobileDevice() && tier !== 'low') return Math.min(devicePixelRatio, 2);
+  return Math.min(devicePixelRatio, tier === 'high' ? max : tier === 'medium' ? Math.min(max, 1.25) : 1);
+};
 
 /** Phones and tablets: far less graphics memory than a computer (iOS kills pages that use too much). */
 export function isMobileDevice() {

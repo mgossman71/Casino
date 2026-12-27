@@ -157,7 +157,7 @@ export class Stage {
   /** Extra shadow-casting lights (e.g. the floor map's sun), resized with the tier. */
   shadowLights: THREE.Light[] = [];
   private applyTier(tier: Tier) {
-    this.renderer.setPixelRatio(dprFor(tier, this.mobile ? 1.5 : 2));
+    this.renderer.setPixelRatio(dprFor(tier, 2));
     this.renderer.shadowMap.enabled = tier !== 'low';
     this.renderer.shadowMap.type = tier === 'high' ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
     const size = this.mobile ? 512 : tier === 'high' ? 2048 : 1024;

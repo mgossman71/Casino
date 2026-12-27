@@ -9,7 +9,7 @@ const cache = new Map<string, THREE.Texture>();
  */
 const isPhone = () => { const f = localStorage.getItem('gf.mobile'); if (f) return f === '1'; return /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); };
 let texLimit = isPhone() ? 1024 : Infinity;
-let canvasLimit = isPhone() ? 1536 : Infinity;
+let canvasLimit = isPhone() ? 2048 : Infinity;
 /** Build something with smaller textures (e.g. the overhead floor map). */
 export const phoneTextures = isPhone;
 export function withTextureLimit<T>(limit: number, fn: () => T): T {
