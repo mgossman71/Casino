@@ -253,12 +253,12 @@ body.entrance-mode #app { height: 100%; }
 .viewswitch .seg { width: 320px; background: rgba(18,11,6,.8); }
 .viewswitch .small-out { margin-left: auto; font-size: 14px; padding: 6px 12px; }
 .floorhost { position: relative; flex: 1; min-height: 420px; margin: 10px 26px 18px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #120b06; }
-.lab.maplab { pointer-events: auto; cursor: pointer; font-size: 14px; padding: 2px 9px; background: rgba(18,11,6,.78); }
+.lab.maplab { pointer-events: auto; cursor: pointer; font-size: 19px; font-weight: 600; line-height: 1.25; padding: 4px 12px; background: rgba(14,9,5,.9); color: #fff3d6; text-shadow: 0 1px 2px #000; border-width: 1.5px; }
 .lab.maplab.active { border-color: #f0d595; box-shadow: 0 0 14px rgba(240,213,149,.6); color: #fff; z-index: 3; transform: translate(-50%, -50%) scale(1.12); }
-.lab.maplab .live { font-family: Cinzel; font-size: 9px; letter-spacing: 1px; color: #8ef0c0; border: 1px solid #4fd69a; border-radius: 8px; padding: 0 4px; margin-left: 4px; }
+.lab.maplab .live { font-family: Cinzel; font-size: 12px; font-weight: 700; letter-spacing: 1px; color: #8ef0c0; border: 1px solid #4fd69a; border-radius: 8px; padding: 0 5px; margin-left: 6px; vertical-align: 2px; }
 @media (max-width: 860px) {
   .viewswitch { padding: 8px 8px 0; flex-wrap: wrap; } .viewswitch .seg { width: 100%; }
   .floorhost { margin: 8px; height: 70vh; flex: none; }
-  .lab.maplab { font-size: 11px; padding: 1px 6px; }
+  .lab.maplab { font-size: 15px; padding: 3px 8px; }
 }
 .floorhost canvas { display: block; width: 100% !important; height: 100% !important; cursor: grab; touch-action: none; }
