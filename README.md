@@ -1,0 +1,124 @@
+# Grand Felt Casino
+
+An invite-only online casino you run yourself: 30 play-money games on realistic 3D tables, a coach that teaches every game as you play, and live tables where members play together or challenge each other head-to-head.
+
+Built with Three.js, TypeScript and Vite, with a Node (Fastify + WebSocket) server and SQLite. One Docker Compose service runs everything.
+
+![Blackjack: a close-up 3D table with the coach recommending the best move](docs/screenshots/blackjack.jpg)
+
+## Screenshots
+
+| | |
+|---|---|
+| ![Lobby](docs/screenshots/lobby.jpg) **Lobby.** Pick from 30 games grouped by type. | ![European Roulette](docs/screenshots/roulette.jpg) **Roulette.** A detailed wheel with a ball that drops into the winning pocket. Every bet is labeled with its amount. |
+| ![Craps](docs/screenshots/craps.jpg) **Craps.** The full layout, physics dice and the ON/OFF puck. | ![Ultimate Texas Hold'em](docs/screenshots/ultimate-texas-holdem.jpg) **Ultimate Texas Hold'em.** The coach estimates your chance of beating the dealer. |
+| ![Video Poker](docs/screenshots/video-poker.jpg) **Video Poker.** The coach checks all 32 possible holds and highlights the best one. | ![Sic Bo](docs/screenshots/sic-bo.jpg) **Sic Bo.** Three dice under a glass dome. Hover any box for its payout and house edge. |
+| ![Live poker room](docs/screenshots/poker-room.jpg) **Live poker room.** Real players at one table, with computer players filling empty seats. | ![Login](docs/screenshots/login.jpg) **Invite-only sign-in.** |
+
+## Games
+
+| Group | Games |
+|---|---|
+| Table games | Blackjack, Spanish 21, Baccarat, Mini Baccarat, Casino War |
+| Poker games | Three Card Poker, Ultimate Texas Hold'em, Let It Ride, Caribbean Stud, Pai Gow Poker |
+| Dice & wheels | European Roulette, American Roulette, Craps, Sic Bo, Big Six Wheel |
+| Machines | Video slots (4 themes, ≈93.5% return), Video Poker (Jacks or Better 9/6, Deuces Wild, Double Bonus), Video Keno |
+| Live with other players | Blackjack, Roulette, Baccarat and Craps shared by everyone seated. The server deals, spins and rolls, and pays every player |
+| Poker room | Live limit Texas Hold'em at three stakes. Computer players fill empty seats, there's a 30-second turn timer, and a waiting list when the table is full |
+| Challenges | Click the **● online** counter to challenge a member to **heads-up Hold'em** or a **High-Card Duel**. Private tables open when they accept |
+
+**How to play:** choose a chip, then click a spot on the felt to bet (right-click removes a chip). Drag to look around the table, scroll to zoom, and press **Recenter** to snap back.
+
+## The coach
+
+Every game has a coach with three settings: **Off**, **Hints** and **Guided**.
+
+- **Best move, with the reason:**
+  - Blackjack and Spanish 21: basic strategy.
+  - Three Card Poker: the Q-6-4 rule.
+  - Ultimate Texas Hold'em: the standard strategy, with the exact expected value on the river.
+  - Let It Ride and Caribbean Stud: their standard strategies.
+  - Pai Gow: the house way to split your cards.
+  - Video poker: the exact best hold out of all 32, worked out in the background.
+  - Hold'em: your equity (chance of winning) compared with the pot odds.
+- **Bet explainer:** hover over any spot on the felt to see what it covers, what it pays and the house edge.
+- **Mistake warnings:** a confirmation before a move that goes against strategy, or a bet with a high house edge.
+- **Guided lessons:** a step-by-step first round for each game.
+
+## Accounts, money and invites
+
+- **Invite-only sign-up.** Members open an invite link (`/?invite=CODE`), choose a username and password, and start with $10,000 in play money.
+- **Invites.** Members create invite links up to their allowance (3 by default). Admins have unlimited invites and set each member's allowance.
+- **Admin panel.** Admins can add users, reset passwords (there's no email), adjust bankrolls, promote or demote admins, and disable accounts. There must always be at least one active admin.
+- **Bankroll and settings** are stored on the server, so they follow members to any device.
+- **Cashier.** Members can take a free $10,000 marker (casino credit) if they run low.
+- **Leaderboard.** Ranks members by lifetime result (bankroll minus the starting $10,000 minus markers).
+- **Chips at the poker table** are saved in the database and returned to the member's bankroll if the server stops or crashes.
+
+All money is play money. There is no real-money gambling.
+
+## Run it (Docker Compose)
+
+```bash
+cp .env.example .env        # set ADMIN_PASSWORD and the other values
+docker compose up -d --build
+```
+
+Open **http://localhost:8080**. HTTP and WebSocket share port 8080.
+
+- **First admin.** If `ADMIN_USERNAME` and `ADMIN_PASSWORD` are set in `.env`, log in with them. If they aren't, the site opens a setup screen where you create the first admin account.
+- **Backup (break-glass) admin.** When `ADMIN_USERNAME` and `ADMIN_PASSWORD` are set, the server makes sure that account exists as an active admin with exactly that password every time it starts. It's your way back in if every other admin password is lost. Change this account's password in `.env`; changes made in the app only last until the next restart.
+
+| Variable | Purpose |
+|---|---|
+| `ADMIN_USERNAME`, `ADMIN_PASSWORD` | Backup admin account, re-applied on every start (optional) |
+| `DEFAULT_INVITES` | Invites each new member gets (default 3) |
+| `INVITE_DAYS` | How long an invite link stays valid (default 7 days) |
+| `ALLOWED_ORIGIN` | Your public URL, e.g. `https://casino.example.com`. WebSocket connections from other origins are rejected |
+| `COOKIE_SECURE` | Set to `1` behind HTTPS. Cookies are also marked Secure automatically when the proxy sends `X-Forwarded-Proto: https` |
+
+**Data** is stored in the `casino-data` Docker volume (`/data/casino.db`, SQLite). To back it up, stop the container and copy `casino.db` plus any `-wal`/`-shm` files.
+
+**Reverse proxy.** Forward `/` to port 8080, including WebSocket upgrades on `/ws`. For nginx:
+
+```nginx
+proxy_set_header Upgrade $http_upgrade;
+proxy_set_header Connection "upgrade";
+```
+
+Also pass `X-Forwarded-Proto` and `X-Forwarded-For`, and allow long-lived WebSocket connections (the client pings every 25 seconds).
+
+### Local development
+
+```bash
+npm install
+ADMIN_USERNAME=admin ADMIN_PASSWORD=devpassword123 npm run dev:server   # API + WebSocket on :3000
+npm run dev                                                             # Vite dev server, proxies /api and /ws to :3000
+npm test                                                                # game rules, payouts and strategy tests
+npm run build                                                           # type-check and production build
+```
+
+## Code layout
+
+| Path | What's there |
+|---|---|
+| `src/v2/` | The app: lobby, table page, close-up 3D stage (lighting, camera), realistic cards, chips, tables and roulette wheel, and the Blackjack and Roulette views |
+| `src/games/<game>/rules.ts` | Pure game logic, unit tested |
+| `src/games/<game>/game.ts` | Each game's 3D table and game flow (built on `src/games/shell.ts`) |
+| `src/games/live/` | Clients for the live multiplayer tables |
+| `src/assets/` | Shared table, felt and machine builders |
+| `src/coach/`, `src/ui/`, `src/bank/`, `src/net/` | Coach, account dialogs, server-backed bankroll, API and WebSocket clients |
+| `server/` | Fastify API: auth, invites, admin, bankroll, and the server-run multiplayer tables (`server/games/`) |
+| `tests/` | Vitest tests |
+
+## Art & asset credits
+
+| Asset | Source | License |
+|---|---|---|
+| Wood (lacquered cherry, black walnut veneer), leather and velvet textures (`public/textures/`) | [Poly Haven](https://polyhaven.com/textures) | CC0 |
+| `ballroom` HDRI for lighting and reflections (`public/textures/ballroom_1k.hdr`) | [Poly Haven](https://polyhaven.com/a/ballroom) | CC0 |
+| Table backdrop (`public/images/rio-casino.jpg`) | ["Rio casino interior"](https://commons.wikimedia.org/wiki/File:Rio_casino_interior.jpg), Wikimedia Commons | CC BY-SA 4.0 (credited in the app footer; shown blurred) |
+| Lobby backdrop (`public/images/lv-slots.jpg`) | ["Casino interior, Las Vegas, Nevada"](https://commons.wikimedia.org/wiki/File:Casino_interior,_Las_Vegas,_Nevada_LCCN2011636120.tif), Carol M. Highsmith, Library of Congress | Public domain |
+| Cinzel and EB Garamond fonts (`public/fonts/`) | [Google Fonts](https://github.com/google/fonts) | SIL Open Font License |
+
+Cards, chips, table layouts and the roulette wheel are generated at high resolution in code.

@@ -1,0 +1,125 @@
+import { Bankroll } from '../bank/bankroll';
+import { esc } from '../ui/auth';
+import { fmt } from '../ui/hud';
+
+export function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', html = '', parent?: HTMLElement) { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; parent?.appendChild(e); return e; }
+export function panel(parent: HTMLElement, cls = '', html = '') { const p = el('div', `panel ${cls}`, html, parent); el('i', 'rv', '', p); return p; }
+
+export function toast2(msg: string, ms = 2600) {
+  const t = el('div', 'toast2', msg, document.body);
+  setTimeout(() => (t.style.opacity = '0'), ms); setTimeout(() => t.remove(), ms + 500);
+}
+/** Confirmation styled like the panels. Resolves true for "Do it anyway". */
+export function confirm2(title: string, body: string, ok = 'Do it anyway', cancel = 'Let me reconsider'): Promise<boolean> {
+  return new Promise((res) => {
+    const back = el('div', 'modal-back', '', document.body);
+    const p = panel(back, '', `<h3>${title}</h3><p class="coachbody">${body}</p><div class="row2"><button class="btn2 gold" data-a="0">${cancel}</button><button class="btn2" data-a="1">${ok}</button></div>`);
+    p.style.width = 'min(520px, 92vw)';
+    back.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { back.remove(); res(b.dataset.a === '1'); }));
+  });
+}
+
+export function topbar(root: HTMLElement, bank: Bankroll, nav: (to: string) => void, extra: { onOnline: () => void; onCage: () => void; onStats: () => void; onLeaders: () => void; onInvite: () => void; onAdmin?: () => void; onAccount: () => void; onHelp: () => void; onLogout: () => void }) {
+  const bar = el('div', 'topbar', `
+    <div class="brand" data-go="lobby"><div class="mark">♠</div><div>GRAND FELT<small>CASINO</small></div></div>
+    <nav class="nav"><a data-go="lobby">♣ PLAY</a><a data-k="lb">♛ RANKS</a><a data-k="stats">◷ STATS</a><a data-k="inv">✉ INVITE</a><a data-k="cage">⛁ CASHIER</a>${extra.onAdmin ? '<a data-k="admin">⚙ ADMIN</a>' : ''}<a data-k="help">? HELP</a></nav>
+    <div class="spacer"></div>
+    <span class="pill" data-k="online"><span class="dot"></span><span class="n">0</span> online</span>
+    <div class="balance" title="Your bankroll"><span class="lbl">BANKROLL</span><b class="cash">$0</b></div>
+    <button class="userbtn" data-k="acct" title="Account settings"><span class="uico">♛</span>${esc(bank.me.username)}${bank.me.role === 'admin' ? ' <small>admin</small>' : ''}</button>
+    <button class="logout" data-k="logout" title="Log out">⏻ Log out</button>`, root);
+  bar.querySelectorAll<HTMLElement>('[data-go]').forEach((a) => a.addEventListener('click', () => nav(a.dataset.go!)));
+  const map: Record<string, () => void> = { logout: extra.onLogout, lb: extra.onLeaders, stats: extra.onStats, inv: extra.onInvite, cage: extra.onCage, admin: extra.onAdmin ?? (() => {}), help: extra.onHelp, online: extra.onOnline, acct: extra.onAccount };
+  bar.querySelectorAll<HTMLElement>('[data-k]').forEach((a) => a.addEventListener('click', () => map[a.dataset.k!]?.()));
+  const upd = () => ((bar.querySelector('.cash') as HTMLElement).textContent = fmt(bank.cash));
+  bank.onChange(upd); upd();
+  return { setOnline: (n: number) => ((bar.querySelector('.n') as HTMLElement).textContent = String(n)) };
+}
+
+export interface GameInfo { id: string; name: string; blurb: string; art: string; tone?: string; group: string; tag?: string }
+export const GAMES: GameInfo[] = [
+  { id: 'blackjack', name: 'Blackjack', blurb: 'Beat the dealer to 21. Blackjack pays 3 to 2.', art: '🂡', group: 'Table Games' },
+  { id: 'spanish21', name: 'Spanish 21', blurb: 'No tens in the deck, but player 21 always wins.', art: '🂮', tone: 'blue', group: 'Table Games' },
+  { id: 'baccarat', name: 'Baccarat', blurb: 'Player or Banker: closest to nine wins.', art: '🂹', tone: 'red', group: 'Table Games' },
+  { id: 'minibac', name: 'Mini Baccarat', blurb: 'Baccarat at a cosy half-round table.', art: '🃉', group: 'Table Games' },
+  { id: 'war', name: 'Casino War', blurb: 'High card wins. On a tie, go to war.', art: '🃎', tone: 'blue', group: 'Table Games' },
+  { id: 'threecard', name: 'Three Card Poker', blurb: 'Ante, Play and Pair Plus.', art: '🃁', tone: 'red', group: 'Poker Games' },
+  { id: 'uth', name: "Ultimate Texas Hold'em", blurb: "Hold'em against the dealer. Bet big early.", art: '🂾', group: 'Poker Games' },
+  { id: 'letitride', name: 'Let It Ride', blurb: 'Pull back bets or let them ride to a big hand.', art: '🃛', tone: 'blue', group: 'Poker Games' },
+  { id: 'caribbean', name: 'Caribbean Stud', blurb: 'Five-card stud against the dealer.', art: '🂻', group: 'Poker Games' },
+  { id: 'paigow', name: 'Pai Gow Poker', blurb: 'Split seven cards into two hands.', art: '🃟', tone: 'red', group: 'Poker Games' },
+  { id: 'roulette', name: 'European Roulette', blurb: 'Single zero, 2.7% house edge.', art: '◉', tone: 'red', group: 'Dice & Wheels' },
+  { id: 'roulette-us', name: 'American Roulette', blurb: 'Double zero, the classic Vegas wheel.', art: '◎', group: 'Dice & Wheels' },
+  { id: 'craps', name: 'Craps', blurb: 'The liveliest game on the floor.', art: '⚅', group: 'Dice & Wheels' },
+  { id: 'sicbo', name: 'Sic Bo', blurb: 'Three dice under a glass dome.', art: '⚂', tone: 'blue', group: 'Dice & Wheels' },
+  { id: 'bigsix', name: 'Big Six Wheel', blurb: 'Spin the giant money wheel.', art: '☸', tone: 'red', group: 'Dice & Wheels' },
+  { id: 'slots-0', name: 'Golden Dragon Slots', blurb: 'Five reels, ten lines.', art: '🐉', tone: 'red', group: 'Machines' },
+  { id: 'slots-1', name: 'Lucky Sevens Slots', blurb: 'Classic sevens and cherries.', art: '7', tone: 'blue', group: 'Machines' },
+  { id: 'slots-2', name: "Pharaoh's Gold Slots", blurb: 'Treasures of the Nile.', art: '👑', tone: 'dark', group: 'Machines' },
+  { id: 'slots-3', name: 'Ocean Treasure Slots', blurb: 'Pearls of the deep.', art: '🐚', tone: 'blue', group: 'Machines' },
+  { id: 'vp-jacks', name: 'Jacks or Better', blurb: 'Video poker, 9/6 full pay.', art: '🃏', tone: 'dark', group: 'Machines' },
+  { id: 'vp-deuces', name: 'Deuces Wild', blurb: 'Video poker, all twos wild.', art: '🃂', tone: 'dark', group: 'Machines' },
+  { id: 'vp-dbonus', name: 'Double Bonus Poker', blurb: 'Video poker, big quad payouts.', art: '🃑', tone: 'dark', group: 'Machines' },
+  { id: 'keno', name: 'Video Keno', blurb: 'Pick up to ten numbers.', art: '⑧', tone: 'dark', group: 'Machines' },
+  { id: 'live-blackjack', name: 'Live Blackjack', blurb: 'Up to seven real players, one dealer.', art: '🂡', group: 'Live with Other Players', tag: 'LIVE' },
+  { id: 'live-roulette', name: 'Live Roulette', blurb: 'Everyone bets on the same spin.', art: '◉', tone: 'red', group: 'Live with Other Players', tag: 'LIVE' },
+  { id: 'live-baccarat', name: 'Live Baccarat', blurb: 'Shared coup, shared suspense.', art: '🂹', tone: 'red', group: 'Live with Other Players', tag: 'LIVE' },
+  { id: 'live-craps', name: 'Live Craps', blurb: 'Take turns as the shooter.', art: '⚅', group: 'Live with Other Players', tag: 'LIVE' },
+  { id: 'holdem-5', name: "Hold'em $2.5/$5", blurb: 'Limit poker vs real players (bots fill seats).', art: '♠', tone: 'blue', group: 'Poker Room', tag: 'LIVE' },
+  { id: 'holdem-10', name: "Hold'em $5/$10", blurb: 'Limit poker vs real players.', art: '♠', tone: 'blue', group: 'Poker Room', tag: 'LIVE' },
+  { id: 'holdem-25', name: "Hold'em $12.5/$25", blurb: 'Higher stakes limit poker.', art: '♠', tone: 'blue', group: 'Poker Room', tag: 'LIVE' },
+];
+
+export function lobby(root: HTMLElement, onPick: (id: string) => void, onChallenge: () => void) {
+  const l = el('div', 'lobby', `<h1>Welcome to the Grand Felt</h1><p class="lead">Pick a table. Every game has a coach to teach you as you play.</p>`, root);
+  const groups = [...new Set(GAMES.map((g) => g.group))];
+  for (const gr of groups) {
+    el('h2', '', gr.toUpperCase(), l);
+    const grid = el('div', 'grid', '', l);
+    for (const g of GAMES.filter((x) => x.group === gr)) {
+      const c = panel(grid, 'game-card', `<div class="art ${g.tone ?? ''}">${g.art}</div><div class="body"><h4>${g.name}</h4><p>${g.blurb}</p>${g.tag ? `<span class="tag new">${g.tag}</span>` : ''}</div>`);
+      c.addEventListener('click', () => onPick(g.id));
+    }
+  }
+  el('h2', '', 'CHALLENGE A PLAYER', l);
+  const p = panel(l, '', `<p class="coachbody">Play head-to-head against another member: heads-up Hold'em or a high-card duel at private tables.</p><button class="btn2 gold">See who's online</button>`);
+  p.querySelector('button')!.addEventListener('click', onChallenge);
+  return l;
+}
+
+/** Table page layout: left = seat bars + 3D stage, right = panels. */
+export function tablePage(root: HTMLElement, opts: { title: string; topName: string; bottomName: string }) {
+  const page = el('div', 'tablepage', '', root);
+  const left = el('div', 'leftcol', '', page);
+  const top = panel(left, 'seatbar', `<span class="dot" style="background:#7a6a55"></span><span class="name">${opts.topName}</span><span class="right"></span>`);
+  const wrap = el('div', 'stagewrap', '', left);
+  const labels = el('div', 'labels', '', wrap);
+  const viewBtn = el('button', 'btn2 viewbtn', '⟲ RECENTER', wrap);
+  const bottom = panel(left, 'seatbar', `<span class="dot"></span><span class="name">${opts.bottomName}</span><span class="right"></span>`);
+  const right = el('div', 'rightcol', '', page);
+  const game = panel(right, '', `<h3>${opts.title}</h3><div class="sub"></div><div class="row2 actions"></div>`);
+  const coach = panel(right, '', `<h3>✦ Coach</h3><div class="seg cmode"><button data-m="off">Off</button><button data-m="on" class="on">Hints</button><button data-m="guide">Guided</button></div><div class="coachbody" style="margin-top:10px"></div>`);
+  const bet = panel(right, '', `<h3>Your Bet</h3><div class="chips"></div><div class="betline"><span>On the table</span><b class="betamt">$0</b></div><div class="row2 betbtns"></div>`);
+  const hist = panel(right, '', `<h3>History</h3><div class="history"></div>`);
+  return { page, wrap, labels, viewBtn, top, bottom, game, coach, bet, hist,
+    sub: game.querySelector('.sub') as HTMLElement, actions: game.querySelector('.actions') as HTMLElement,
+    coachBody: coach.querySelector('.coachbody') as HTMLElement, coachMode: coach.querySelector('.cmode') as HTMLElement,
+    chips: bet.querySelector('.chips') as HTMLElement, betAmt: bet.querySelector('.betamt') as HTMLElement, betBtns: bet.querySelector('.betbtns') as HTMLElement,
+    history: hist.querySelector('.history') as HTMLElement };
+}
+export type Page = ReturnType<typeof tablePage>;
+
+export function buttons(host: HTMLElement, list: { id: string; label: string; gold?: boolean; rec?: boolean; disabled?: boolean; danger?: boolean; onClick: () => void }[]) {
+  host.innerHTML = '';
+  for (const b of list) { const e = el('button', `btn2 ${b.gold ? 'gold' : ''} ${b.rec ? 'rec' : ''} ${b.danger ? 'danger' : ''}`, b.label, host); e.dataset.id = b.id; e.disabled = !!b.disabled; e.addEventListener('click', b.onClick); }
+}
+const CHIP_CSS: Record<number, [string, string, string]> = { 1: ['#f1ede4', '#1f4fa8', '#1f4fa8'], 5: ['#b5121b', '#f1ede4', '#fff'], 25: ['#16703a', '#f1ede4', '#fff'], 100: ['#141414', '#f1ede4', '#fff'], 500: ['#5d2a8a', '#f3d270', '#f3d270'], 1000: ['#e3a816', '#141414', '#141414'] };
+export function chipPicker(host: HTMLElement, values: number[], initial: number, onPick: (v: number) => void) {
+  host.innerHTML = '';
+  for (const v of values) {
+    const [bg, br, fg] = CHIP_CSS[v];
+    const b = el('button', `chipbtn ${v === initial ? 'sel' : ''}`, v >= 1000 ? `${v / 1000}K` : String(v), host);
+    b.style.background = bg; b.style.borderColor = br; b.style.color = fg;
+    b.addEventListener('click', () => { host.querySelectorAll('.chipbtn').forEach((x) => x.classList.toggle('sel', x === b)); onPick(v); });
+  }
+}

@@ -1,0 +1,158 @@
+import '../ui/style.css';
+import './v2.css';
+import * as THREE from 'three';
+import { ensureLoggedIn } from '../ui/auth';
+import { Bankroll } from '../bank/bankroll';
+import { Realtime } from '../net/realtime';
+import { Hud } from '../ui/hud';
+import { audio } from '../core/audio';
+import { Stage } from './stage';
+import { topbar, lobby, tablePage, el, toast2, GAMES, confirm2 } from './ui';
+import { loadFonts } from './assets';
+import { GameView } from './gameview';
+import { BlackjackView } from './blackjack';
+import { RouletteView } from './roulette';
+import { legacyPage, mountLegacy } from './legacy';
+import type { Engine } from '../core/engine';
+import type { Ctx, Shell } from '../games/shell';
+import { ThreeCardPoker } from '../games/threecard/game';
+import { CasinoWar } from '../games/war/game';
+import { CaribbeanStud } from '../games/caribbean/game';
+import { LetItRide } from '../games/letitride/game';
+import { UltimateTexas } from '../games/uth/game';
+import { PaiGow } from '../games/paigow/game';
+import { Baccarat } from '../games/baccarat/game';
+import { Craps } from '../games/craps/game';
+import { SicBo } from '../games/sicbo/game';
+import { BigSix } from '../games/bigsix/game';
+import { SlotMachine } from '../games/slots/game';
+import { VideoPoker } from '../games/videopoker/game';
+import { Keno } from '../games/keno/game';
+import { HoldemRoom } from '../games/holdem/game';
+import { LiveRoulette } from '../games/live/roulette';
+import { LiveBaccarat } from '../games/live/baccarat';
+import { LiveCraps } from '../games/live/craps';
+import { LiveBlackjack } from '../games/live/blackjack';
+import { DuelTable } from '../games/live/duel';
+
+document.body.classList.add('v2');
+const bg = el('div', '', '', document.body); bg.id = 'bg';
+el('div', 'credit', 'Backdrop: <a href="https://commons.wikimedia.org/wiki/File:Rio_casino_interior.jpg" target="_blank" rel="noopener">"Rio casino interior"</a> (Wikimedia Commons, CC BY-SA 4.0) · <a href="https://commons.wikimedia.org/wiki/File:Casino_interior,_Las_Vegas,_Nevada_LCCN2011636120.tif" target="_blank" rel="noopener">Carol M. Highsmith</a> (public domain) · textures: Poly Haven (CC0)', document.body);
+const me = await ensureLoggedIn();
+await loadFonts();
+const bank = new Bankroll(me);
+const rt = new Realtime();
+rt.on('balance', (m) => bank.setFromServer(Number(m.cash)));
+const app = document.getElementById('app')!;
+// Account dialogs (cashier, stats, invites, admin…) come from the HUD module, without its old toolbar.
+const hidden = el('div', 'hidden', '', document.body);
+const hud = new Hud(hidden, bank, { quality: 'high', setQuality() {} } as unknown as Engine);
+const bar = topbar(app, bank, (to) => go(to), {
+  onOnline: () => hud.onlineList(), onCage: () => hud.cage(), onStats: () => void hud.stats(), onLeaders: () => void hud.leaderboard(),
+  onInvite: () => void hud.invites(), onAdmin: me.role === 'admin' ? () => void hud.admin() : undefined, onAccount: () => hud.account(), onHelp: () => hud.help(),
+  onLogout: () => void logout(),
+});
+async function logout() {
+  if (legacy?.shell.active && !legacy.leave()) return; // finish the round first
+  if (bank.pending) await new Promise((r) => setTimeout(r, 1200));
+  await fetch('/api/logout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' }).catch(() => {});
+  location.href = '/';
+}
+rt.on('presence', (m) => { bar.setOnline((m.online as string[]).length); hud.setOnline(m.online as string[], m.users as { id: number; name: string }[]); });
+hud.onChallenge = (to, game, stake) => rt.send({ t: 'challenge', op: 'send', to, game, stake });
+rt.on('challengeInvite', (m) => hud.challengeInvite(String(m.from), String(m.game), Number(m.stake), Number(m.need), (yes) => rt.send({ t: 'challenge', op: yes ? 'accept' : 'decline', id: m.id })));
+let pendingPrivate: { room: string; title: string } | null = null;
+rt.on('challengeStart', (m) => {
+  pendingPrivate = { room: String(m.room), title: String(m.title) };
+  toast2(`Challenge accepted: ${String(m.title).replace(/[<>&]/g, '')}`);
+  go(m.game === 'holdem' ? 'private-holdem' : 'duel');
+});
+rt.on('toast', (m) => { if (!legacy) toast2(String(m.msg).replace(/[<>&]/g, '')); });
+
+const main = el('div', '', '', app); main.style.cssText = 'flex:1;min-height:0;display:flex;flex-direction:column';
+let view: GameView | null = null; let stage: Stage | null = null;
+let legacy: ReturnType<typeof mountLegacy> | null = null;
+let currentHash = location.hash;
+let leavingForRoute = false;
+addEventListener('pointerdown', () => audio.start(), { once: true });
+
+const O = new THREE.Vector3(0, 0, 0);
+/** Games that bring their own table and controls (hosted inside the close-up stage). */
+const LEGACY: Record<string, { title: string; make: (ctx: Ctx) => Shell }> = {
+  threecard: { title: 'Three Card Poker', make: (c) => new ThreeCardPoker(c, O) },
+  uth: { title: "Ultimate Texas Hold'em", make: (c) => new UltimateTexas(c, O) },
+  letitride: { title: 'Let It Ride', make: (c) => new LetItRide(c, O) },
+  caribbean: { title: 'Caribbean Stud Poker', make: (c) => new CaribbeanStud(c, O) },
+  paigow: { title: 'Pai Gow Poker', make: (c) => new PaiGow(c, O) },
+  war: { title: 'Casino War', make: (c) => new CasinoWar(c, O) },
+  baccarat: { title: 'Baccarat', make: (c) => new Baccarat(c, O) },
+  minibac: { title: 'Mini Baccarat', make: (c) => new Baccarat(c, O, 0, true) },
+  craps: { title: 'Craps', make: (c) => new Craps(c, O) },
+  sicbo: { title: 'Sic Bo', make: (c) => new SicBo(c, O) },
+  bigsix: { title: 'Big Six Wheel', make: (c) => new BigSix(c, O) },
+  'slots-0': { title: 'Golden Dragon Slots', make: (c) => new SlotMachine(c, O, 0, 0, 1) },
+  'slots-1': { title: 'Lucky Sevens Slots', make: (c) => new SlotMachine(c, O, 0, 1, 2) },
+  'slots-2': { title: "Pharaoh's Gold Slots", make: (c) => new SlotMachine(c, O, 0, 2, 3) },
+  'slots-3': { title: 'Ocean Treasure Slots', make: (c) => new SlotMachine(c, O, 0, 3, 4) },
+  'vp-jacks': { title: 'Jacks or Better', make: (c) => new VideoPoker(c, O, 0, 'jacks', 1) },
+  'vp-deuces': { title: 'Deuces Wild', make: (c) => new VideoPoker(c, O, 0, 'deuces', 1) },
+  'vp-dbonus': { title: 'Double Bonus Poker', make: (c) => new VideoPoker(c, O, 0, 'dbonus', 1) },
+  keno: { title: 'Video Keno', make: (c) => new Keno(c, O, 0, 1) },
+  'live-blackjack': { title: 'Live Blackjack', make: (c) => new LiveBlackjack(c, O) },
+  'live-roulette': { title: 'Live European Roulette', make: (c) => new LiveRoulette(c, O) },
+  'live-baccarat': { title: 'Live Baccarat', make: (c) => new LiveBaccarat(c, O) },
+  'live-craps': { title: 'Live Craps', make: (c) => new LiveCraps(c, O) },
+  'holdem-5': { title: "Live Hold'em $2.5/$5", make: (c) => new HoldemRoom(c, O, 0, 5, 1) },
+  'holdem-10': { title: "Live Hold'em $5/$10", make: (c) => new HoldemRoom(c, O, 0, 10, 2) },
+  'holdem-25': { title: "Live Hold'em $12.5/$25", make: (c) => new HoldemRoom(c, O, 0, 25, 3) },
+  'private-holdem': { title: 'Private Heads-up Table', make: (c) => { const h = new HoldemRoom(c, O, 0, 10, 1); h.privateTable = true; if (pendingPrivate) h.bind(pendingPrivate.room, pendingPrivate.title); return h; } },
+  duel: { title: 'Private Duel Table', make: (c) => { const d = new DuelTable(c, O); if (pendingPrivate) d.bind(pendingPrivate.room); return d; } },
+};
+const NATIVE = ['blackjack', 'spanish21', 'roulette', 'roulette-us'];
+
+function go(to: string) { location.hash = to === 'lobby' ? '' : `#/play/${to}`; }
+function teardown() {
+  view?.dispose(); view = null;
+  legacy?.dispose(); legacy = null;
+  if (stage) { stage.renderer.setAnimationLoop(null); stage.renderer.dispose(); stage = null; }
+  main.innerHTML = '';
+}
+async function route() {
+  // leaving a game mid-round would forfeit committed bets: ask the game to leave cleanly first
+  const cur = legacy;
+  leavingForRoute = true;
+  const refused = !!cur && cur.shell.active && !cur.leave();
+  leavingForRoute = false;
+  if (cur && refused) {
+    if (!(await confirm2('Round in progress', 'Leaving now forfeits any bets already on the table. Leave anyway?', 'Leave anyway', 'Stay'))) { history.replaceState(null, '', currentHash || '#'); return; }
+    cur.shell.close();
+  }
+  currentHash = location.hash;
+  teardown();
+  const id = /^#\/play\/([\w-]+)/.exec(location.hash)?.[1];
+  if (!id || (!NATIVE.includes(id) && !LEGACY[id])) {
+    bg.className = 'lobby';
+    lobby(main, (g) => go(g), () => hud.onlineList());
+    return;
+  }
+  bg.className = '';
+  if ((id === 'private-holdem' || id === 'duel') && !pendingPrivate) { toast2('Private tables open when a challenge is accepted.'); go('lobby'); return; }
+  if (NATIVE.includes(id)) {
+    const info = GAMES.find((g) => g.id === id)!;
+    const page = tablePage(main, { title: info.name, topName: '', bottomName: '' });
+    stage = new Stage(page.wrap);
+    stage.renderer.domElement.style.position = 'absolute'; stage.renderer.domElement.style.inset = '0';
+    view = id === 'blackjack' || id === 'spanish21' ? new BlackjackView(stage, page, bank, id === 'spanish21') : new RouletteView(stage, page, bank, id === 'roulette' ? 'eu' : 'us');
+  } else {
+    const def = LEGACY[id];
+    const page = legacyPage(main, def.title, bank);
+    stage = new Stage(page.wrap);
+    stage.renderer.domElement.style.position = 'absolute'; stage.renderer.domElement.style.inset = '0';
+    const mine = mountLegacy(stage, page, bank, rt, def.make, () => { if (legacy === mine && !leavingForRoute) { legacy = null; go('lobby'); } });
+    legacy = mine;
+  }
+  if (import.meta.env.DEV || localStorage.getItem('gf.debug') === '1') (window as unknown as Record<string, unknown>).__v2 = { view, stage, legacy };
+}
+let routing: Promise<void> = Promise.resolve();
+addEventListener('hashchange', () => { routing = routing.then(route); });
+void route();

@@ -1,0 +1,64 @@
+import { DatabaseSync } from 'node:sqlite';
+import { mkdirSync } from 'node:fs';
+import { dirname } from 'node:path';
+
+const file = process.env.DB_FILE ?? './data/casino.db';
+mkdirSync(dirname(file), { recursive: true });
+export const db = new DatabaseSync(file);
+db.exec(`
+PRAGMA journal_mode = WAL;
+PRAGMA foreign_keys = ON;
+CREATE TABLE IF NOT EXISTS users (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  username TEXT NOT NULL UNIQUE COLLATE NOCASE,
+  pass_hash TEXT NOT NULL,
+  role TEXT NOT NULL DEFAULT 'player',
+  cash REAL NOT NULL DEFAULT 10000,
+  markers REAL NOT NULL DEFAULT 0,
+  invites_left INTEGER NOT NULL DEFAULT 3,
+  prefs TEXT NOT NULL DEFAULT '{}',
+  disabled INTEGER NOT NULL DEFAULT 0,
+  invited_by INTEGER,
+  created_at INTEGER NOT NULL,
+  last_seen INTEGER
+);
+CREATE TABLE IF NOT EXISTS sessions (
+  token_hash TEXT PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  expires_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS invites (
+  code TEXT PRIMARY KEY,
+  created_by INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  created_at INTEGER NOT NULL,
+  expires_at INTEGER NOT NULL,
+  note TEXT,
+  used_by INTEGER REFERENCES users(id),
+  used_at INTEGER,
+  revoked INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS ledger (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  t INTEGER NOT NULL,
+  game TEXT NOT NULL,
+  kind TEXT NOT NULL,
+  amount REAL NOT NULL,
+  note TEXT
+);
+CREATE INDEX IF NOT EXISTS ledger_user ON ledger(user_id, t);
+CREATE TABLE IF NOT EXISTS table_chips (
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  room TEXT NOT NULL,
+  amount REAL NOT NULL,
+  PRIMARY KEY (user_id, room)
+);
+`);
+
+export interface UserRow { id: number; username: string; pass_hash: string; role: 'admin' | 'player'; cash: number; markers: number; invites_left: number; prefs: string; disabled: number; invited_by: number | null; created_at: number; last_seen: number | null }
+
+/** Run fn inside a transaction. */
+export function tx<T>(fn: () => T): T {
+  db.exec('BEGIN IMMEDIATE');
+  try { const r = fn(); db.exec('COMMIT'); return r; } catch (e) { db.exec('ROLLBACK'); throw e; }
+}
