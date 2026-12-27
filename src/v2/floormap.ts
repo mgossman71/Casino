@@ -32,7 +32,8 @@ export class FloorMap {
     this.ring.rotation.x = -Math.PI / 2; this.ring.visible = false; st.root.add(this.ring);
     st.camera.far = 300; st.camera.fov = 38; st.camera.updateProjectionMatrix();
     st.frame(new THREE.Vector3(0, 0, 1.5), 1.05, 34);
-    st.minDist = 8; st.maxDist = 46;
+    st.minDist = 4; st.maxDist = 46;
+    st.panMode = true; st.bounds = { minX: -30, maxX: 30, minZ: -22, maxZ: 24 };
     st.onUpdate((_dt, t) => { this.renderLabels(); if (this.ring.visible) (this.ring.material as THREE.MeshBasicMaterial).opacity = 0.6 + 0.35 * Math.sin(t / 200); });
     const cv = st.renderer.domElement;
     cv.addEventListener('pointermove', (e) => this.hover(e));
