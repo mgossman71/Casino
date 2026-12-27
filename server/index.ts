@@ -37,6 +37,8 @@ app.addHook('onSend', async (req, reply, payload) => {
   reply.header('X-Frame-Options', 'SAMEORIGIN');
   const url = req.url.split('?')[0];
   if (url.startsWith('/assets/')) reply.header('Cache-Control', 'public, max-age=31536000, immutable');
+  // textures, lighting (HDR), fonts, images: keep on the player's computer for a week, refresh quietly in the background after that
+  else if (/^\/(textures|fonts|images|img|models|sounds|backdrops?)\//.test(url) || /\.(jpe?g|png|webp|hdr|ktx2|woff2?|svg|mp3|ogg)$/i.test(url)) reply.header('Cache-Control', 'public, max-age=604800, stale-while-revalidate=2592000');
   else if (!url.startsWith('/api/') && !/\.[a-z0-9]+$/i.test(url) || url.endsWith('.html')) reply.header('Cache-Control', 'no-cache');
   return payload;
 });

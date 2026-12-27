@@ -1,3 +1,4 @@
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { keepAwake } from './perf';
 import * as THREE from 'three';
 import { Stage } from './stage';
@@ -33,6 +34,7 @@ export class FloorMap {
     (st as unknown as { applyTier(t: string): void }).applyTier(st.governor.tier);
     this.buildFloor();
     this.buildTables();
+    this.mergeStatic();
     this.ring = new THREE.Mesh(new THREE.RingGeometry(1.9, 2.15, 64), new THREE.MeshBasicMaterial({ color: '#ffd77a', transparent: true, opacity: 0.9, side: THREE.DoubleSide }));
     this.ring.rotation.x = -Math.PI / 2; this.ring.visible = false; st.root.add(this.ring);
     st.camera.far = 300; st.camera.fov = 38; st.camera.updateProjectionMatrix();
@@ -75,6 +77,48 @@ export class FloorMap {
       }
       const p = this.stage.toScreen(s.label);
       e.style.left = `${p.x}px`; e.style.top = `${p.y}px`; e.style.display = p.behind ? 'none' : '';
+    }
+  }
+
+  /**
+   * The floor never changes, so combine its thousands of small meshes into one mesh per material.
+   * This cuts draw calls from ~2,400 to a few dozen per frame. Each table keeps an invisible box for clicking.
+   */
+  private mergeStatic() {
+    const root = this.stage.root;
+    root.updateMatrixWorld(true);
+    // invisible hit boxes so tables stay clickable after their meshes are merged
+    for (const s of this.spots) {
+      const box = new THREE.Box3().setFromObject(s.group);
+      const inv = new THREE.Matrix4().copy(s.group.matrixWorld).invert();
+      const size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3()).applyMatrix4(inv);
+      const hit = new THREE.Mesh(new THREE.BoxGeometry(size.x, size.y, size.z), new THREE.MeshBasicMaterial({ visible: false }));
+      hit.position.copy(c); hit.rotation.y = -s.group.rotation.y; hit.userData.hit = true;
+      s.group.add(hit);
+    }
+    root.updateMatrixWorld(true);
+    const buckets = new Map<string, { mat: THREE.Material; geos: THREE.BufferGeometry[]; cast: boolean; recv: boolean }>();
+    const victims: THREE.Mesh[] = [];
+    root.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (!m.isMesh || (m as unknown as THREE.InstancedMesh).isInstancedMesh || m.userData.hit || m === this.ring || Array.isArray(m.material) || !m.visible) return;
+      let g = m.geometry.clone();
+      if (g.index) g = g.toNonIndexed();
+      for (const name of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(name)) g.deleteAttribute(name);
+      if (!g.attributes.normal) g.computeVertexNormals();
+      if (!g.attributes.uv) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2));
+      g.morphAttributes = {}; g.clearGroups();
+      g.applyMatrix4(m.matrixWorld);
+      const key = `${m.material.uuid}|${m.castShadow}|${m.receiveShadow}`;
+      let b = buckets.get(key); if (!b) buckets.set(key, (b = { mat: m.material, geos: [], cast: m.castShadow, recv: m.receiveShadow }));
+      b.geos.push(g); victims.push(m);
+    });
+    for (const m of victims) m.parent?.remove(m);
+    for (const b of buckets.values()) {
+      const merged = mergeGeometries(b.geos, false); b.geos.forEach((g) => g.dispose());
+      if (!merged) continue;
+      const mesh = new THREE.Mesh(merged, b.mat); mesh.castShadow = b.cast; mesh.receiveShadow = b.recv;
+      mesh.matrixAutoUpdate = false; this.stage.scene.add(mesh);
     }
   }
 
