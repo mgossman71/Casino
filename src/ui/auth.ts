@@ -11,23 +11,29 @@ export async function ensureLoggedIn(): Promise<Me> {
     const root = document.createElement('div'); root.className = 'auth-screen'; document.body.appendChild(root);
     const show = async (mode: 'login' | 'register') => {
       let inviteInfo = '';
+      if (mode === 'register' && !invite) {
+        const su = await api<{ open: boolean; remainingToday: number }>('/api/signup').catch(() => ({ open: false, remainingToday: 0 }));
+        inviteInfo = !su.open ? '<p class="err">Open sign-ups are closed right now. You can still join with an invite code from a member.</p>'
+          : su.remainingToday <= 0 ? '<p class="err">Sign-ups are full for today. Come back tomorrow, or join now with an invite code from a member.</p>'
+          : `<p class="ok">Pick a username and password to join. You start with $1,000,000 in play money.${su.remainingToday <= 5 ? ` Only ${su.remainingToday} spot${su.remainingToday === 1 ? '' : 's'} left today.` : ''}</p>`;
+      }
       if (mode === 'register' && invite) {
         const v = await api<{ valid: boolean; invitedBy?: string }>(`/api/invite/${encodeURIComponent(invite)}`).catch(() => ({ valid: false, invitedBy: undefined }));
         inviteInfo = v.valid ? `<p class="ok">You've been invited by <b>${esc(v.invitedBy!)}</b>. Pick a username and password to create your account.</p>` : '<p class="err">This invite link is invalid, already used, or expired. Ask for a new one.</p>';
       }
       root.innerHTML = `<div class="auth-card">
         <div class="logo logo-big">HOUSE OF GOLD<span>CASINO</span></div>
-        <div class="tabs"><button class="${mode === 'login' ? 'on' : ''}" data-m="login">Log in</button><button class="${mode === 'register' ? 'on' : ''}" data-m="register">I have an invite</button></div>
+        <div class="tabs"><button class="${mode === 'login' ? 'on' : ''}" data-m="login">Log in</button><button class="${mode === 'register' ? 'on' : ''}" data-m="register">Sign up</button></div>
         ${inviteInfo}
         <form>
-          ${mode === 'register' ? `<label>Invite code<input name="code" required placeholder="XXXX-XXXX-XXXX" value="${esc(invite ?? '')}" autocomplete="off"></label>` : ''}
+          ${mode === 'register' ? `<label>Invite code <small>(if you have one)</small><input name="code" placeholder="XXXX-XXXX-XXXX" value="${esc(invite ?? '')}" autocomplete="off"></label>` : ''}
           <label>Username<input name="username" required minlength="3" maxlength="20" autocomplete="username"></label>
           <label>Password<input name="password" type="password" required minlength="8" autocomplete="${mode === 'login' ? 'current-password' : 'new-password'}"></label>
           ${mode === 'register' ? '<label>Confirm password<input name="password2" type="password" required minlength="8" autocomplete="new-password"></label>' : ''}
           <div class="err msg"></div>
           <button class="btn gold" type="submit">${mode === 'login' ? 'Enter the casino' : 'Create account'}</button>
         </form>
-        <p class="muted">Membership is by invitation only. All chips are play money.</p></div>`;
+        <p class="muted">All chips are play money. No real money is ever involved.</p></div>`;
       root.querySelectorAll<HTMLButtonElement>('.tabs button').forEach((b) => b.addEventListener('click', () => show(b.dataset.m as 'login' | 'register')));
       const form = root.querySelector('form')!;
       form.addEventListener('submit', async (e) => {

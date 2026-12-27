@@ -4,7 +4,7 @@ import staticPlugin from '@fastify/static';
 import websocket from '@fastify/websocket';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { db, tx, UserRow } from './db';
+import { db, tx, UserRow, getSignup, setSignup, signupsToday } from './db';
 import { hashPassword, verifyPassword, createSession, userForToken, destroySession, destroyUserSessions, newInviteCode, validUsername, validPassword, SESSION_DAYS } from './auth';
 import { registerRealtime } from './realtime';
 import { addRoom } from './rooms';
@@ -138,18 +138,30 @@ app.get('/api/invite/:code', async (req) => {
   return { valid: true, invitedBy: inv.by };
 });
 
+app.get('/api/signup', async () => { const s = getSignup(); return { open: s.open, remainingToday: Math.max(0, s.dailyCap - signupsToday()) }; });
+
 app.post('/api/register', async (req, reply) => {
   if (throttled(req.ip)) return reply.code(429).send({ error: 'Too many attempts. Try again later.' });
   const { code, username, password } = body<{ code?: string; username?: string; password?: string }>(req);
   if (!validUsername(username)) return reply.code(400).send({ error: 'Username must be 3–20 letters, numbers, dots, dashes or underscores.' });
   if (!validPassword(password)) return reply.code(400).send({ error: 'Password must be at least 8 characters.' });
+  const invite = String(code ?? '').trim().toUpperCase();
   try {
     const user = tx(() => {
-      const inv = db.prepare('SELECT * FROM invites WHERE code = ?').get(String(code ?? '').toUpperCase()) as { code: string; created_by: number; used_by: number | null; revoked: number; expires_at: number } | undefined;
-      if (!inv || inv.used_by || inv.revoked || inv.expires_at < Date.now()) throw new Error('That invite code is invalid, used or expired.');
+      let inviter: number | null = null;
+      if (invite) {
+        const inv = db.prepare('SELECT * FROM invites WHERE code = ?').get(invite) as { code: string; created_by: number; used_by: number | null; revoked: number; expires_at: number } | undefined;
+        if (!inv || inv.used_by || inv.revoked || inv.expires_at < Date.now()) throw new Error('That invite code is invalid, used or expired.');
+        inviter = inv.created_by;
+      } else {
+        // open sign-up: limited per day so a rush of new players can't overrun the server
+        const s = getSignup();
+        if (!s.open) throw new Error('Sign-ups are closed right now. Ask a member for an invite.');
+        if (signupsToday() >= s.dailyCap) throw new Error('Sign-ups are full for today. Come back tomorrow, or ask a member for an invite.');
+      }
       if (db.prepare('SELECT 1 FROM users WHERE username = ?').get(username)) throw new Error('That username is taken.');
-      const r = db.prepare('INSERT INTO users (username, pass_hash, role, cash, invites_left, invited_by, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)').run(username, hashPassword(password), 'player', STARTING, DEFAULT_INVITES, inv.created_by, Date.now());
-      db.prepare('UPDATE invites SET used_by = ?, used_at = ? WHERE code = ?').run(r.lastInsertRowid, Date.now(), inv.code);
+      const r = db.prepare('INSERT INTO users (username, pass_hash, role, cash, invites_left, invited_by, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)').run(username, hashPassword(password), 'player', STARTING, DEFAULT_INVITES, inviter, Date.now());
+      if (invite) db.prepare('UPDATE invites SET used_by = ?, used_at = ? WHERE code = ?').run(r.lastInsertRowid, Date.now(), invite);
       return db.prepare('SELECT * FROM users WHERE id = ?').get(r.lastInsertRowid) as unknown as UserRow;
     });
     setSession(req, reply, createSession(user.id));
@@ -336,6 +348,15 @@ app.post('/api/admin/users/:id', async (req, reply) => {
     pushBalance(id);
   }
   return { ok: true };
+});
+app.get('/api/admin/signup', async (req, reply) => { if (!requireAdmin(req, reply)) return; return { ...getSignup(), today: signupsToday() }; });
+app.post('/api/admin/signup', async (req, reply) => {
+  if (!requireAdmin(req, reply)) return;
+  const b = body<{ open?: boolean; dailyCap?: number }>(req), cur = getSignup();
+  const cap = b.dailyCap === undefined ? cur.dailyCap : Math.floor(Number(b.dailyCap));
+  if (!(cap >= 0 && cap <= 10_000)) return reply.code(400).send({ error: 'Daily cap must be between 0 and 10,000.' });
+  setSignup({ open: b.open === undefined ? cur.open : !!b.open, dailyCap: cap });
+  return { ...getSignup(), today: signupsToday() };
 });
 app.get('/api/admin/invites', async (req, reply) => {
   if (!requireAdmin(req, reply)) return;

@@ -75,3 +75,19 @@ if (!db.prepare("SELECT 1 FROM meta WHERE key = 'economy_v2'").get()) {
     db.prepare("INSERT INTO meta (key, value) VALUES ('economy_v2', ?)").run(String(Date.now()));
   });
 }
+
+// ---------- open sign-up settings ----------
+export interface SignupSettings { open: boolean; dailyCap: number }
+export function getSignup(): SignupSettings {
+  const r = db.prepare("SELECT value FROM meta WHERE key = 'signup'").get() as { value: string } | undefined;
+  const v = r ? (JSON.parse(r.value) as Partial<SignupSettings>) : {};
+  return { open: v.open ?? true, dailyCap: Number.isFinite(v.dailyCap) ? Number(v.dailyCap) : 25 };
+}
+export function setSignup(s: SignupSettings) {
+  db.prepare("INSERT INTO meta (key, value) VALUES ('signup', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").run(JSON.stringify(s));
+}
+/** Self-registered accounts (no inviter) created since local midnight. */
+export function signupsToday() {
+  const d = new Date(); d.setHours(0, 0, 0, 0);
+  return (db.prepare("SELECT COUNT(*) AS n FROM users WHERE invited_by IS NULL AND role = 'player' AND created_at >= ?").get(d.getTime()) as { n: number }).n;
+}

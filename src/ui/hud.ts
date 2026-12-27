@@ -159,7 +159,8 @@ export class Hud {
     const render = async () => {
       const r = await api<{ users: { id: number; username: string; role: string; cash: number; markers: number; invites_left: number; disabled: number; created_at: number; last_seen: number | null; invited_by: string | null }[] }>('/api/admin/users').catch((e) => { toast(e.message); return null; });
       if (!r) return;
-      m.querySelector('.modal-body')!.innerHTML = `<p>${r.users.length} accounts. Admins have unlimited invites; set each player's invite allowance below.</p>
+      const su = await api<{ open: boolean; dailyCap: number; today: number }>('/api/admin/signup').catch(() => null);
+      m.querySelector('.modal-body')!.innerHTML = `${su ? `<h4>Sign-ups</h4><form id="su" class="row"><label><input type="checkbox" name="open" ${su.open ? 'checked' : ''}> Open sign-up (anyone can join)</label><label>Daily cap <input type="number" name="cap" min="0" max="10000" value="${su.dailyCap}" style="width:80px"></label><button class="btn small gold">Save</button><span class="muted">${su.today} of ${su.dailyCap} used today · invited players don't count</span></form>` : ''}<p>${r.users.length} accounts. Admins have unlimited invites; set each player's invite allowance below.</p>
         <form id="adduser" class="row"><input name="username" placeholder="New username" required minlength="3" maxlength="20" style="flex:1"><input name="password" type="password" placeholder="Temporary password (8+)" required minlength="8" style="flex:1"><select name="role" style="width:auto"><option value="player">Player</option><option value="admin">Admin</option></select><button class="btn gold" type="submit">Add user</button></form>
         <table class="pay stats admin"><tr><th>User</th><th>Invited by</th><th>Bankroll</th><th>Invites</th><th>Last seen</th><th>Actions</th></tr>
         ${r.users.map((u) => `<tr class="${u.disabled ? 'off' : ''}"><td>${esc(u.username)}${u.role === 'admin' ? ' <i>(admin)</i>' : ''}</td><td>${esc(u.invited_by ?? '')}</td><td>${fmt(u.cash)}</td>
@@ -169,6 +170,10 @@ export class Hud {
       m.querySelector('#adduser')!.addEventListener('submit', async (e) => {
         e.preventDefault(); const f = Object.fromEntries(new FormData(e.target as HTMLFormElement));
         try { await api('/api/admin/users', { body: f }); toast(`User ${esc(String(f.username))} created. Give them the temporary password privately.`); void render(); } catch (err) { toast((err as Error).message); }
+      });
+      m.querySelector('#su')?.addEventListener('submit', async (e) => {
+        e.preventDefault(); const f = e.target as HTMLFormElement;
+        try { await api('/api/admin/signup', { body: { open: (f.elements.namedItem('open') as HTMLInputElement).checked, dailyCap: Number((f.elements.namedItem('cap') as HTMLInputElement).value) } }); toast('Sign-up settings saved.'); void render(); } catch (err) { toast((err as Error).message); }
       });
       const post = async (id: string, body: unknown, msg: string) => { try { await api(`/api/admin/users/${id}`, { body }); toast(msg); void render(); } catch (e) { toast((e as Error).message); } };
       m.querySelectorAll<HTMLInputElement>('[data-inv]').forEach((i) => i.addEventListener('change', () => post(i.dataset.inv!, { invitesLeft: Number(i.value) }, 'Invite allowance updated.')));

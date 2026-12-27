@@ -57,8 +57,9 @@ Every game has a coach with three settings: **Off**, **Hints** and **Guided**.
 
 ## Accounts, money and invites
 
-- **Invite-only sign-up.** Members open an invite link (`/?invite=CODE`), choose a username and password, and start with $1,000,000 in play money, the same scale as big social casinos (table maximums and chips are sized to match: minimums are still $1–$25, so you can play small, and maximums run up to $500K–$1M).
-- **Invites.** Members create invite links up to their allowance (3 by default). Admins have unlimited invites and set each member's allowance.
+- **Open sign-up with a daily cap.** Anyone can create an account from the **Sign up** tab and starts with $1,000,000 in play money. To protect the server, open sign-ups are capped per day (25 by default; the count resets at midnight server time). When the cap is reached, the form says sign-ups are full for today. Admins can change the cap or close open sign-ups entirely under **Admin → Sign-ups**.
+- **Invites.** Invite links (`/?invite=CODE`) still work at any time, even when open sign-up is full or closed, and don't count toward the daily cap.
+- **Invite allowance.** Members create invite links up to their allowance (3 by default). Admins have unlimited invites and set each member's allowance.
 - **Admin panel.** Admins can add users, reset passwords (there's no email), edit any player's bankroll (**Admin → Edit bankroll**: set an exact amount or use the quick ± buttons; every change is logged and appears on the player's screen right away), promote or demote admins, and disable accounts. There must always be at least one active admin.
 - **Bankroll and settings** are stored on the server, so they follow members to any device.
 - **Cashier.** Members can take a free $1,000,000 marker (casino credit) when their bankroll is under $50,000.
