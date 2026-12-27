@@ -20,7 +20,7 @@ export class HoldemRoom extends Shell {
   bind(roomId: string, title: string) { this.roomId = roomId; this.name = title; this.lastHand = -1; }
   st?: PokerState; offset = 0; clockSkew = 0;
   avatars: (Dealer | null)[] = []; avatarStools: THREE.Object3D[] = [];
-  cardMeshes = new Map<string, THREE.Mesh>(); betMeshes: (THREE.Group | null)[] = []; potMesh?: THREE.Group;
+  cardMeshes = new Map<string, THREE.Mesh>(); dealing = new Set<string>(); betMeshes: (THREE.Group | null)[] = []; potMesh?: THREE.Group;
   lastHand = -1; unsub: (() => void)[] = []; timer?: ReturnType<typeof setInterval>;
   rulesHtml = `<h4>Live Texas Hold'em (Fixed Limit)</h4><p>This is a live table. You play against <b>real players</b> who are online, and computer players fill any empty seats. The server shuffles and deals, so every hand is fair.</p>
   <h4>Sitting down</h4><p>Press <b>Sit down</b> to buy in for 40 big blinds from your bankroll. When you stand up or leave, your remaining chips go back into your bankroll. If you miss 3 turns in a row (30 seconds each), you're automatically stood up.</p>
@@ -72,6 +72,11 @@ export class HoldemRoom extends Shell {
   private onState(s: PokerState) {
     const prev = this.st; this.st = s; this.clockSkew = Date.now() - s.now;
     this.offset = s.me >= 0 ? s.me : 0;
+    // card panel: board, then each player's hand labelled by name
+    this.group.userData.cardZones = [
+      { name: 'Board', test: (x: number, z: number) => Math.abs(z + 0.05) < 0.12 && Math.abs(x) < 0.35 },
+      ...s.seats.map((p, i) => p && { name: p.me ? 'You' : p.name, test: (x: number, z: number) => { const c = this.seatPos(i, 0.7); return Math.hypot(x - c.x, z - c.z) < 0.2; } }).filter(Boolean),
+    ];
     if (s.handNo !== this.lastHand || (!s.handOn && !s.board.length && prev?.board.length)) { this.clearAllCards(); this.lastHand = s.handNo; }
     // avatars: everyone except me
     this.avatars.forEach((a, vi) => { if (!a) return; const si = (vi + this.offset) % POS.length; a.group.visible = !!s.seats[si] && !s.seats[si]!.me; });
@@ -87,24 +92,32 @@ export class HoldemRoom extends Shell {
     void this.renderCards(s);
     this.controls(s);
   }
-  private clearAllCards() { for (const m of this.cardMeshes.values()) this.group.remove(m); this.cardMeshes.clear(); this.cards = []; }
+  private clearAllCards() { for (const m of this.cardMeshes.values()) this.group.remove(m); for (const m of this.cards) this.group.remove(m); this.cardMeshes.clear(); this.cards = []; }
   private async renderCards(s: PokerState) {
     for (const [i, p] of s.seats.entries()) {
       if (!p) continue;
       for (let k = 0; k < p.cards.length; k++) {
         const key = `s${i}-${k}`; const c = p.cards[k];
+        if (this.dealing.has(key)) continue; // already being dealt by an earlier update
         const m = this.cardMeshes.get(key);
         if (!m) {
+          this.dealing.add(key);
           const pos = this.seatPos(i, 0.7).add(new THREE.Vector3(-0.035 + k * 0.05, 0, 0));
           const mesh = await this.deal(c, pos, 0.1, !!c, this.trayPos);
+          this.dealing.delete(key);
+          if (this.cardMeshes.has(key)) { this.group.remove(mesh); continue; }
           this.cardMeshes.set(key, mesh);
         } else if (c && !m.userData.card) await this.flip(m, c);
       }
-      if (p.folded) for (let k = 0; k < 2; k++) { const m = this.cardMeshes.get(`s${i}-${k}`); if (m && m.visible) { this.moveCard(m, this.discardPos, 250); setTimeout(() => (m.visible = false), 260); } }
+      if (p.folded) for (let k = 0; k < 2; k++) { const m = this.cardMeshes.get(`s${i}-${k}`); if (m && m.visible) { m.userData.folded = true; this.moveCard(m, this.discardPos, 250); setTimeout(() => (m.visible = false), 260); } }
     }
     for (let k = 0; k < s.board.length; k++) {
       const key = `b${k}`;
-      if (!this.cardMeshes.has(key)) this.cardMeshes.set(key, await this.deal(s.board[k], new THREE.Vector3(-0.16 + k * 0.08, this.top, -0.05), 0, true, this.trayPos));
+      if (this.cardMeshes.has(key) || this.dealing.has(key)) continue;
+      this.dealing.add(key);
+      const mesh = await this.deal(s.board[k], new THREE.Vector3(-0.16 + k * 0.08, this.top, -0.05), 0, true, this.trayPos);
+      this.dealing.delete(key);
+      if (this.cardMeshes.has(key)) this.group.remove(mesh); else this.cardMeshes.set(key, mesh);
     }
   }
   private renderChips(s: PokerState) {

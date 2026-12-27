@@ -203,3 +203,23 @@ body.v2 .tablepage.legacy .rightcol { padding-bottom: 20px; }
   .cs-cards img { width: 46px; height: 64px; }
   .stripbtn { left: 6px; top: 6px; padding: 5px 8px; min-height: 0; font-size: 10px; }
 }
+
+.cs-cards img.back { filter: brightness(.9); }
+
+/* card panel v2: others on top, your hand at the bottom (clearly separated) */
+.cardstrip.others { top: 44px; bottom: auto; left: 50%; transform: translateX(-50%); max-width: calc(100% - 20px); justify-content: center; background: rgba(18,11,6,.72); }
+.cardstrip.others .cs-cards img { width: 52px; height: 73px; }
+.cardstrip.mine { left: 50%; transform: translateX(-50%); bottom: 10px; justify-content: center; }
+.cs-row.you { padding: 6px 8px 8px; border: 2px solid var(--gold-2); border-radius: 8px; background: rgba(217,179,106,.12); box-shadow: 0 0 14px rgba(240,213,149,.35); }
+.cs-row.you .cs-name { color: var(--gold-2); font-weight: 700; }
+.cs-row.board { padding: 6px 8px 8px; border: 1px dashed var(--line); border-radius: 8px; }
+.cs-row.board .cs-name { color: #b9a17a; }
+@media (max-width: 860px) {
+  .cardstrip.others { top: 36px; } .cardstrip.others .cs-cards img { width: 36px; height: 50px; }
+  .cardstrip.mine { bottom: 28px; }
+}
+/* keep the panels in the corners so they don't cover the real cards and chips */
+.cardstrip.others { left: 10px; transform: none; justify-content: flex-start; max-width: 46%; }
+.cardstrip.mine { left: 10px; transform: none; justify-content: flex-start; max-width: 46%; }
+@media (max-width: 860px) { .cardstrip.others, .cardstrip.mine { left: 6px; max-width: calc(100% - 12px); } }
+.cardstrip.mine { max-width: 72%; flex-wrap: nowrap; } @media (max-width: 860px) { .cardstrip.mine { flex-wrap: wrap; max-width: calc(100% - 12px); } }

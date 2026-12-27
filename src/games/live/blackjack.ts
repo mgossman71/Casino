@@ -35,7 +35,7 @@ export class LiveBlackjack extends Shell {
     this.group.children.filter((c) => c.type === 'Group' && c !== this.dealer?.group).slice(0, 1).forEach((g) => this.group.remove(g));
     this.group.add(halfRoundTable(blackjackLayout('#0d5a34'), R));
   }
-  seat() { return { pos: new THREE.Vector3(0, TABLE_H + 1.25, 1.45), look: new THREE.Vector3(0, TABLE_H, 0.62) }; }
+  seat() { return { pos: new THREE.Vector3(0, TABLE_H + 1.75, 1.75), look: new THREE.Vector3(0, TABLE_H, 0.5) }; }
   private mySeat() { return this.link?.st?.mySeat ?? 3; }
   protected canBet(id: string) { return id !== `seat${this.mySeat()}` ? 'That\'s another player\'s circle. Bet in yours (the one in front of you).' : null; }
   protected hasLiveBets() { return false; }
@@ -78,7 +78,16 @@ export class LiveBlackjack extends Shell {
     const tangent = new THREE.Vector3(-Math.sin(a), 0, Math.cos(a));
     return base.addScaledVector(tangent, (hand - (nHands - 1) / 2) * 0.13).add(new THREE.Vector3(ci * 0.016, CARD_T * ci, -ci * 0.022));
   }
+  /** Card panel: dealer row plus one row per seated player, labelled with their name. */
+  private updateZones(s: BJS) {
+    const seats = s.players.map((p) => ({ seat: p.seat, name: p.me ? 'You' : p.name }));
+    this.group.userData.cardZones = [
+      { name: 'Dealer', test: (_x: number, z: number) => z < 0.5 },
+      ...seats.map((p) => ({ name: p.name, test: (x: number, z: number) => Math.abs(Math.atan2(z, x) - seatAngle(p.seat)) < 0.22 })),
+    ];
+  }
   private async onState(s: BJS) {
+    this.updateZones(s);
     if (s.round !== this.lastRound && (s.phase === 'idle' || s.phase === 'betting')) { if (this.meshes.size) await this.clearCards(); this.meshes.clear(); this.labels.clear(); this.lastRound = s.round; }
     // bets
     for (const p of s.players) { const id = `seat${p.seat}`; const amt = p.bets.main ?? (s.hands[p.seat]?.reduce((a, h) => a + h.bet, 0) ?? 0); this.bets[id] = amt; if (!amt) delete this.bets[id]; this.renderStack(id); }
