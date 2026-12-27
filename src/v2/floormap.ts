@@ -1,5 +1,5 @@
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { keepAwake } from './perf';
+import { keepAwake, freeScene } from './perf';
 import * as THREE from 'three';
 import { Stage } from './stage';
 import { blackjackTable, rouletteTable, rouletteWheel, RL, rlRow, rlCol } from './tables';
@@ -55,7 +55,7 @@ export class FloorMap {
   hide() { this.stage.pause(); this.setHover(null); this.host.remove(); }
   /** Compile shaders ahead of time so the first frame after show() is immediate. */
   warm() { try { this.stage.renderer.compile(this.stage.scene, this.stage.camera); } catch { /* best effort */ } }
-  dispose() { this.stage.renderer.setAnimationLoop(null); this.stage.renderer.dispose(); this.host.remove(); }
+  dispose() { freeScene(this.stage.scene, this.stage.renderer); this.host.remove(); }
 
   private pick(e: PointerEvent): Spot | null {
     const r = this.stage.renderer.domElement.getBoundingClientRect();

@@ -48,6 +48,7 @@ export function qualitySetting(): 'auto' | 'high' | 'low' { const q = localStora
 export function startTier(r: THREE.WebGLRenderer): Tier {
   const q = qualitySetting();
   if (q === 'low' || isSoftwareRenderer(r)) return 'low';
+  if (q === 'auto' && isMobileDevice()) return 'medium';
   if (q === 'high') return 'high';
   // phones/tablets and very large screens start one step down; the governor adapts from there
   if (matchMedia('(pointer: coarse)').matches || screen.width * devicePixelRatio > 3800) return 'medium';
@@ -91,3 +92,32 @@ export class Governor {
 
 /** Pixel ratio per tier. */
 export const dprFor = (tier: Tier, max = 2) => Math.min(devicePixelRatio, tier === 'high' ? max : tier === 'medium' ? Math.min(max, 1.25) : 1);
+
+/** Phones and tablets: far less graphics memory than a computer (iOS kills pages that use too much). */
+export function isMobileDevice() {
+  const ua = navigator.userAgent;
+  return /iPhone|iPad|iPod|Android/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) || (matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 900);
+}
+
+/** Free everything a 3D view used (geometry, materials, textures, render targets) and release the WebGL context. */
+export function freeScene(scene: THREE.Scene, renderer: THREE.WebGLRenderer) {
+  const seen = new Set<unknown>();
+  const freeMat = (m: THREE.Material) => {
+    if (seen.has(m)) return; seen.add(m);
+    for (const v of Object.values(m)) if (v && (v as THREE.Texture).isTexture && !seen.has(v)) { seen.add(v); (v as THREE.Texture).dispose(); }
+    m.dispose();
+  };
+  scene.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (m.geometry && !seen.has(m.geometry)) { seen.add(m.geometry); m.geometry.dispose(); }
+    const mat = m.material as THREE.Material | THREE.Material[] | undefined;
+    if (mat) (Array.isArray(mat) ? mat : [mat]).forEach(freeMat);
+    const rt = (o as unknown as { getRenderTarget?: () => THREE.WebGLRenderTarget }).getRenderTarget?.();
+    rt?.dispose();
+  });
+  if (scene.environment) scene.environment.dispose();
+  if (scene.background && (scene.background as THREE.Texture).isTexture) (scene.background as THREE.Texture).dispose();
+  renderer.setAnimationLoop(null);
+  renderer.dispose();
+  renderer.forceContextLoss();
+}

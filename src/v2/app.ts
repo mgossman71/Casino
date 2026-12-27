@@ -1,3 +1,4 @@
+import { freeScene, isMobileDevice } from './perf';
 import '../ui/style.css';
 import './v2.css';
 import * as THREE from 'three';
@@ -82,7 +83,7 @@ let floor: FloorMap | null = null;
 let floorCache: FloorMap | null = null;
 function getFloor() { return (floorCache ??= new FloorMap((g) => go(g))); }
 function prewarmFloor() {
-  if (floorCache) return;
+  if (floorCache || isMobileDevice()) return; // phones: don't hold a second 3D scene in memory
   const idle = (window as unknown as { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => void }).requestIdleCallback ?? ((f: () => void) => setTimeout(f, 1500));
   idle(() => { if (!floorCache) { getFloor().warm(); } }, { timeout: 4000 });
 }
@@ -142,9 +143,11 @@ function teardown() {
   view?.dispose(); view = null;
   strip?.dispose(); strip = null;
   legacy?.dispose(); legacy = null;
-  if (stage) { stage.renderer.setAnimationLoop(null); stage.renderer.dispose(); stage = null; }
+  if (stage) { freeScene(stage.scene, stage.renderer); stage = null; }
   entrance?.dispose(); entrance = null;
-  floor?.hide(); floor = null;
+  // phones: free the map when leaving it (memory is tight); computers keep it for instant return
+  if (floor && isMobileDevice()) { floor.dispose(); floorCache = null; } else floor?.hide();
+  floor = null;
   document.body.classList.remove('entrance-mode');
   main.innerHTML = '';
 }

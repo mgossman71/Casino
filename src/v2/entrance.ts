@@ -7,7 +7,7 @@ import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPa
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { pbr, canvas, canvasTex } from './assets';
 import { el } from './ui';
-import { startTier, dprFor, Tier } from './perf';
+import { startTier, dprFor, Tier, isMobileDevice, freeScene } from './perf';
 
 /**
  * Night-time entrance: an original lakeside Italian-style resort ("Grand Felt Lake Resort")
@@ -28,14 +28,16 @@ export class Entrance {
 
   constructor(private host: HTMLElement, onEnter: () => void) {
     this.renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
-    this.tier = startTier(this.renderer);
+    // phones get a light version of the scene: no mirror reflection, glow or high-res stone textures
+    this.tier = isMobileDevice() ? 'low' : startTier(this.renderer);
+    this.lite = this.tier === 'low';
     this.renderer.setPixelRatio(dprFor(this.tier, 1.5));
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 0.95;
     this.renderer.domElement.className = 'entrance-canvas';
     host.appendChild(this.renderer.domElement);
 
-    new RGBELoader().load('/textures/zwinger_night_1k.hdr', (hdr) => { hdr.mapping = THREE.EquirectangularReflectionMapping; this.scene.environment = hdr; this.scene.environmentIntensity = 0.35; });
+    if (!this.lite) new RGBELoader().load('/textures/zwinger_night_1k.hdr', (hdr) => { hdr.mapping = THREE.EquirectangularReflectionMapping; this.scene.environment = hdr; this.scene.environmentIntensity = 0.35; });
     this.scene.add(this.sky());
     this.scene.fog = new THREE.FogExp2('#0b0e1f', 0.0011);
     this.buildLake();
@@ -45,7 +47,8 @@ export class Entrance {
     this.fountains = new FountainShow(this.scene, { high: 0.6, medium: 0.4, low: 0.22 }[this.tier]);
     this.lights();
 
-    this.composer = new EffectComposer(this.renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: this.tier === 'high' ? 4 : 0 }));
+    if (this.lite) this.scene.add(new THREE.HemisphereLight('#5a6490', '#20160c', 1.2));
+    this.composer = new EffectComposer(this.renderer, new THREE.WebGLRenderTarget(1, 1, { type: this.lite ? THREE.UnsignedByteType : THREE.HalfFloatType, samples: this.tier === 'high' ? 4 : 0 }));
     this.composer.addPass(new RenderPass(this.scene, this.camera));
     this.bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.4, 0.5, 0.88);
     this.bloom.enabled = this.tier !== 'low';
@@ -83,22 +86,23 @@ export class Entrance {
       if (this.ripples) this.ripples.offset.set(t * 0.004, t * 0.006);
       this.fountains.update(dt, this.music.beatTime(t));
       this.music.setIntensity(this.fountains.intensity);
-      this.composer.render();
+      if (this.lite) this.renderer.render(this.scene, this.camera); else this.composer.render();
     });
   }
   private ripples?: THREE.Texture;
   private tier: Tier;
+  private lite = false;
   private bloom: UnrealBloomPass;
   private setTier(t: Tier) { this.tier = t; this.bloom.enabled = t !== 'low'; this.renderer.setPixelRatio(dprFor(t, 1.5)); this.resize(); this.fountains.setDensity(t === 'low' ? 0.5 : 1); }
   dispose() {
     this.disposed = true; this.music.stop(); this.ro.disconnect();
-    this.renderer.setAnimationLoop(null); this.renderer.dispose();
+    freeScene(this.scene, this.renderer); this.composer.dispose();
     this.renderer.domElement.parentElement?.removeChild(this.renderer.domElement);
     this.overlay.parentElement?.removeChild(this.overlay);
   }
   private resize() {
     const w = this.host.clientWidth || 1, h = this.host.clientHeight || 1;
-    this.renderer.setSize(w, h, false); this.composer.setSize(w, h);
+    this.renderer.setSize(w, h, false); if (!this.lite) this.composer.setSize(w, h);
     this.camera.aspect = w / h; this.camera.fov = w / h < 1 ? 64 : 40; this.camera.updateProjectionMatrix();
   }
 
@@ -122,6 +126,11 @@ export class Entrance {
   }
 
   private buildLake() {
+    if (this.lite) {
+      const water = new THREE.Mesh(new THREE.PlaneGeometry(1400, 420), new THREE.MeshStandardMaterial({ color: '#0c1626', roughness: 0.35, metalness: 0.2, emissive: '#1a1206', emissiveIntensity: 0.6 }));
+      water.rotation.x = -Math.PI / 2; water.position.set(0, 0, -100); this.scene.add(water);
+      return;
+    }
     const lake = new Reflector(new THREE.PlaneGeometry(1400, 420), { clipBias: 0.003, textureWidth: this.tier === 'high' ? 1024 : 512, textureHeight: this.tier === 'high' ? 512 : 256, color: 0x4a5870 });
     lake.rotation.x = -Math.PI / 2; lake.position.set(0, 0, -100); this.scene.add(lake);
     const [cv, g] = canvas(512, 512);
@@ -134,8 +143,8 @@ export class Entrance {
 
   /** Foreground: marble promenade, stone balustrade and classic lamp posts. */
   private buildPromenade() {
-    const marble = pbr('marble_01', 1, { metalness: 0, roughness: 0.35 });
-    const walk = new THREE.Mesh(new THREE.PlaneGeometry(600, 60), pbr('marble_tiles', 60, { metalness: 0, roughness: 0.4 }));
+    const marble = this.lite ? new THREE.MeshStandardMaterial({ color: '#e8e0d2', roughness: 0.4 }) : pbr('marble_01', 1, { metalness: 0, roughness: 0.35 });
+    const walk = new THREE.Mesh(new THREE.PlaneGeometry(600, 60), this.lite ? new THREE.MeshStandardMaterial({ color: '#cfc5b4', roughness: 0.5 }) : pbr('marble_tiles', 60, { metalness: 0, roughness: 0.4 }));
     walk.rotation.x = -Math.PI / 2; walk.position.set(0, 2.4, 140); this.scene.add(walk);
     const wall = new THREE.Mesh(new THREE.BoxGeometry(600, 2.6, 1.5), marble); wall.position.set(0, 1.2, 110.5); this.scene.add(wall);
     const rail = new THREE.Mesh(new THREE.BoxGeometry(600, 0.35, 0.9), marble); rail.position.set(0, 4.15, 111); this.scene.add(rail);
@@ -174,9 +183,9 @@ export class Entrance {
       crown.position.set(0, h + 2, -330 + R * (1 + dz)); this.scene.add(crown);
     }
     // lakeside villas with arches and terracotta roofs
-    const stucco = pbr('white_sandstone_bricks', 1, { metalness: 0, roughness: 0.9, color: new THREE.Color('#f2dfbd') });
-    for (const k of ['map', 'normalMap', 'roughnessMap'] as const) { const tx = stucco[k] as THREE.Texture; tx.repeat.set(4, 1.5); }
-    const roof = pbr('clay_roof_tiles_02', 6, { metalness: 0, roughness: 0.8 });
+    const stucco = this.lite ? new THREE.MeshStandardMaterial({ color: '#f2dfbd', roughness: 0.9 }) : pbr('white_sandstone_bricks', 1, { metalness: 0, roughness: 0.9, color: new THREE.Color('#f2dfbd') });
+    for (const k of ['map', 'normalMap', 'roughnessMap'] as const) { const tx = (stucco as THREE.MeshStandardMaterial)[k]; tx?.repeat.set(4, 1.5); }
+    const roof = this.lite ? new THREE.MeshStandardMaterial({ color: '#b0583a', roughness: 0.8 }) : pbr('clay_roof_tiles_02', 6, { metalness: 0, roughness: 0.8 });
     const arch = archWindowTexture();
     const archMat = new THREE.MeshStandardMaterial({ map: arch, emissive: '#ffffff', emissiveMap: arch, emissiveIntensity: 0.45, transparent: true });
     const villas: [number, number, number, number][] = [[-170, 38, 22, -215], [-118, 30, 28, -222], [-66, 44, 18, -210], [66, 44, 18, -210], [118, 30, 28, -222], [170, 38, 22, -215], [-220, 34, 16, -228], [220, 34, 16, -228]];
