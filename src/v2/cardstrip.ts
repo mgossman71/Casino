@@ -34,17 +34,23 @@ export interface CardZone { name: string; test: (x: number, z: number) => boolea
  * clusters them into rows (dealer → board → you) and shows them large in an overlay.
  */
 export class CardStrip {
-  el: HTMLElement; top: HTMLElement; private btn: HTMLButtonElement; private timer: ReturnType<typeof setInterval>; private sig = '';
+  el: HTMLElement; top: HTMLElement; private size: HTMLElement; private btn: HTMLButtonElement; private timer: ReturnType<typeof setInterval>; private sig = '';
   visible = localStorage.getItem('gf.cardstrip') !== '0';
   constructor(private stage: Stage, host: HTMLElement) {
     this.el = el('div', 'cardstrip mine hidden', '', host);
     this.top = el('div', 'cardstrip others hidden', '', host);
     this.btn = el('button', 'btn2 stripbtn', '', host) as HTMLButtonElement;
+    // card size slider (shared by every hand, remembered per browser)
+    this.size = el('label', 'stripsize', `<span>Card size</span><input type="range" min="40" max="140" step="2">`, host);
+    const range = this.size.querySelector('input') as HTMLInputElement;
+    const saved = Number(localStorage.getItem('gf.cardsize')) || (matchMedia('(max-width: 860px)').matches ? 50 : 78);
+    range.value = String(saved); host.style.setProperty('--card-w', `${saved}px`);
+    range.addEventListener('input', () => { host.style.setProperty('--card-w', `${range.value}px`); localStorage.setItem('gf.cardsize', range.value); });
     this.btn.addEventListener('click', () => { this.visible = !this.visible; localStorage.setItem('gf.cardstrip', this.visible ? '1' : '0'); this.sig = ''; this.refresh(); });
     this.timer = setInterval(() => this.refresh(), 250);
     this.refresh();
   }
-  dispose() { clearInterval(this.timer); this.el.parentElement?.removeChild(this.el); this.top.parentElement?.removeChild(this.top); this.btn.parentElement?.removeChild(this.btn); }
+  dispose() { clearInterval(this.timer); this.el.parentElement?.removeChild(this.el); this.top.parentElement?.removeChild(this.top); this.size.parentElement?.removeChild(this.size); this.btn.parentElement?.removeChild(this.btn); }
 
   private collect(): Seen[] {
     const out: Seen[] = [];
@@ -67,6 +73,7 @@ export class CardStrip {
     const seen = this.collect();
     const anyUp = seen.some((s) => s.card);
     this.btn.classList.toggle('hidden', !anyUp);
+    this.size.classList.toggle('hidden', !anyUp || !this.visible);
     if (!this.visible || !anyUp) { this.el.classList.add('hidden'); this.top.classList.add('hidden'); this.sig = ''; return; }
     let rows: Seen[][] = [], names: string[] = [];
     // a table may declare named zones (in its own local coordinates)

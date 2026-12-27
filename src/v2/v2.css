@@ -223,3 +223,12 @@ body.v2 .tablepage.legacy .rightcol { padding-bottom: 20px; }
 .cardstrip.mine { left: 10px; transform: none; justify-content: flex-start; max-width: 46%; }
 @media (max-width: 860px) { .cardstrip.others, .cardstrip.mine { left: 6px; max-width: calc(100% - 12px); } }
 .cardstrip.mine { max-width: 72%; flex-wrap: nowrap; } @media (max-width: 860px) { .cardstrip.mine { flex-wrap: wrap; max-width: calc(100% - 12px); } }
+/* every hand uses the same, user-adjustable card size */
+.cardstrip .cs-cards img, .cardstrip.others .cs-cards img { width: var(--card-w, 78px); height: calc(var(--card-w, 78px) * 1.4); }
+.cardstrip.others, .cardstrip.mine { max-width: calc(100% - 20px); }
+.stripsize { position: absolute; left: 150px; top: 10px; z-index: 3; display: flex; align-items: center; gap: 8px; background: rgba(18,11,6,.82); border: 1px solid var(--line); border-radius: 6px; padding: 4px 10px; font-family: Cinzel; font-size: 11px; letter-spacing: 1px; color: var(--gold); }
+.stripsize input { width: 130px; accent-color: #d9b36a; }
+@media (max-width: 860px) {
+  .cardstrip .cs-cards img, .cardstrip.others .cs-cards img { width: var(--card-w, 50px); height: calc(var(--card-w, 50px) * 1.4); }
+  .stripsize { left: 118px; top: 6px; padding: 3px 8px; } .stripsize span { display: none; } .stripsize input { width: 100px; }
+}

@@ -29,7 +29,7 @@ Built with Three.js, TypeScript and Vite, with a Node (Fastify + WebSocket) serv
 
 **How to play:** choose a chip, then click a spot on the felt to bet (right-click removes a chip). Drag to look around the table, scroll to zoom, and press **Recenter** to snap back.
 
-**Card panel:** every card game shows the cards on the table in large, flat panels so you never have to zoom in. The **top-left** panel shows the **dealer** and **other players** (face-down cards appear as card backs, so you can see how many cards everyone holds). The **bottom-left** panel shows the shared **board** (dashed outline) and **your hand** (gold outline), clearly separate from everyone else's. Use **Hide cards** / **Show cards** to toggle the panels.
+**Card panel:** every card game shows the cards on the table in large, flat panels so you never have to zoom in. The **top-left** panel shows the **dealer** and **other players** (face-down cards appear as card backs, so you can see how many cards everyone holds). The **bottom-left** panel shows the shared **board** (dashed outline) and **your hand** (gold outline), clearly separate from everyone else's. Every hand is drawn at the same size, and the **Card size** slider above the panels makes all of them bigger or smaller together (your choice is remembered). Use **Hide cards** / **Show cards** to toggle the panels.
 
 **On phones and tablets:** tap to bet, **long-press** to remove a chip, drag to look and **pinch** to zoom. Tap a spot on the felt to see the coach's explanation. The header collapses into a ☰ menu, and the controls stack below the table. Turning the phone sideways gives the table the most room.
 
