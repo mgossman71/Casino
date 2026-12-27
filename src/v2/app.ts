@@ -174,6 +174,13 @@ async function route() {
   }
   if (location.hash === '#/floor') {
     bg.className = 'lobby'; viewSwitch('floor');
+    if (isMobileDevice() && !floorCache) {
+      // phones: let the entrance's graphics memory be released before building the map
+      const ph = el('div', 'floorhost floor-loading', '<div>Opening the casino floor…</div>', main);
+      await new Promise((r) => setTimeout(r, 400));
+      if (location.hash !== '#/floor') return;
+      ph.remove();
+    }
     floor = getFloor(); floor.show(main, (g) => go(g));
     if (import.meta.env.DEV || localStorage.getItem('gf.debug') === '1') (window as unknown as Record<string, unknown>).__floor = floor;
     return;

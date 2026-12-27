@@ -3,7 +3,7 @@ import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
-import { Governor, Tier, dprFor, startTier, keepAwake } from './perf';
+import { Governor, Tier, dprFor, startTier, keepAwake, isMobileDevice } from './perf';
 import { updateTweens, tween } from '../core/tween';
 
 /**
@@ -82,7 +82,9 @@ export class Stage {
 
     // one anti-aliasing method (MSAA on the render target); fewer samples on slower tiers
     const t0 = startTier(this.renderer);
-    this.composer = new EffectComposer(this.renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: t0 === 'high' ? 4 : t0 === 'medium' ? 2 : 0 }));
+    // phones: 8-bit buffer without multisampling (a fraction of the memory)
+    this.mobile = isMobileDevice();
+    this.composer = new EffectComposer(this.renderer, new THREE.WebGLRenderTarget(1, 1, { type: this.mobile ? THREE.UnsignedByteType : THREE.HalfFloatType, samples: this.mobile ? 0 : t0 === 'high' ? 4 : t0 === 'medium' ? 2 : 0 }));
     this.composer.addPass(new RenderPass(this.scene, this.camera));
     this.composer.addPass(new OutputPass());
     this.governor = new Governor(this.renderer, (tier) => this.applyTier(tier));
@@ -149,15 +151,16 @@ export class Stage {
   resume() { this.renderer.shadowMap.needsUpdate = true; keepAwake(300); this.renderer.setAnimationLoop(this.loop); }
   governor!: Governor;
   private key?: THREE.SpotLight;
+  mobile = false;
   /** Scenes that never move (the floor map) can draw shadows once instead of every frame. */
   staticShadows = false;
   /** Extra shadow-casting lights (e.g. the floor map's sun), resized with the tier. */
   shadowLights: THREE.Light[] = [];
   private applyTier(tier: Tier) {
-    this.renderer.setPixelRatio(dprFor(tier, matchMedia('(pointer: coarse)').matches ? 1.5 : 2));
+    this.renderer.setPixelRatio(dprFor(tier, this.mobile ? 1.5 : 2));
     this.renderer.shadowMap.enabled = tier !== 'low';
     this.renderer.shadowMap.type = tier === 'high' ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
-    const size = tier === 'high' ? 2048 : 1024;
+    const size = this.mobile ? 512 : tier === 'high' ? 2048 : 1024;
     for (const l of [this.key, ...this.shadowLights]) {
       const sh = (l as THREE.SpotLight | undefined)?.shadow; if (!sh) continue;
       const s = l === this.key ? size : size * 2;

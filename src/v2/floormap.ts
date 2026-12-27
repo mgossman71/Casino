@@ -1,12 +1,12 @@
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { keepAwake, freeScene } from './perf';
+import { keepAwake, freeScene, isMobileDevice, liteMaterials } from './perf';
 import * as THREE from 'three';
 import { Stage } from './stage';
 import { blackjackTable, rouletteTable, rouletteWheel, RL, rlRow, rlCol } from './tables';
 import { halfRoundTable, ovalTable, mats } from '../assets/models';
 import { genericFelt } from '../assets/textures';
 import { EU_WHEEL, US_WHEEL, REDS, colorOf, numName } from '../games/roulette/rules';
-import { canvas, canvasTex, pbr } from './assets';
+import { withTextureLimit, canvas, canvasTex, pbr } from './assets';
 import { GAMES, el } from './ui';
 
 interface Spot { id: string; group: THREE.Group; label: THREE.Vector3 }
@@ -35,8 +35,9 @@ export class FloorMap {
     st.shadowLights.push(sun); st.staticShadows = true; st.renderer.shadowMap.autoUpdate = false;
     st.governor.idleFps = 6;
     (st as unknown as { applyTier(t: string): void }).applyTier(st.governor.tier);
-    this.buildFloor();
-    this.buildTables();
+    // seen from far above: 1024 px textures are plenty (the close-up tables use up to 4096)
+    withTextureLimit(isMobileDevice() ? 512 : 1024, () => { this.buildFloor(); this.buildTables(); });
+    if (isMobileDevice()) { liteMaterials(st.root); st.renderer.shadowMap.enabled = false; st.shadowLights.length = 0; sun.castShadow = false; }
     this.mergeStatic();
     this.ring = new THREE.Mesh(new THREE.RingGeometry(1.9, 2.15, 64), new THREE.MeshBasicMaterial({ color: '#ffd77a', transparent: true, opacity: 0.9, side: THREE.DoubleSide }));
     this.ring.rotation.x = -Math.PI / 2; this.ring.visible = false; st.root.add(this.ring);

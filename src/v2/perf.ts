@@ -95,6 +95,7 @@ export const dprFor = (tier: Tier, max = 2) => Math.min(devicePixelRatio, tier =
 
 /** Phones and tablets: far less graphics memory than a computer (iOS kills pages that use too much). */
 export function isMobileDevice() {
+  const f = localStorage.getItem('gf.mobile'); if (f === '1') return true; if (f === '0') return false; // test override
   const ua = navigator.userAgent;
   return /iPhone|iPad|iPod|Android/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) || (matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 900);
 }
@@ -120,4 +121,31 @@ export function freeScene(scene: THREE.Scene, renderer: THREE.WebGLRenderer) {
   renderer.setAnimationLoop(null);
   renderer.dispose();
   renderer.forceContextLoss();
+}
+
+/**
+ * Phone version of a scene's materials: keep each surface's colour texture but drop the bump,
+ * shine and occlusion textures (two thirds of the texture memory) and the costly clearcoat shading.
+ */
+export function liteMaterials(root: THREE.Object3D) {
+  const swap = new Map<THREE.Material, THREE.Material>();
+  const drop = new Set<THREE.Texture>();
+  const lite = (m: THREE.Material): THREE.Material => {
+    let r = swap.get(m); if (r) return r;
+    const s = m as THREE.MeshPhysicalMaterial;
+    if (!(s.isMeshStandardMaterial)) { swap.set(m, m); return m; }
+    const hadMetalMap = !!s.metalnessMap;
+    for (const t of [s.normalMap, s.aoMap, s.roughnessMap, s.metalnessMap, s.clearcoatNormalMap, s.bumpMap]) if (t && t !== s.map) drop.add(t);
+    r = new THREE.MeshStandardMaterial({
+      color: s.color, map: s.map, emissive: s.emissive, emissiveMap: s.emissiveMap, emissiveIntensity: s.emissiveIntensity,
+      roughness: hadMetalMap ? 0.55 : s.roughness, metalness: hadMetalMap ? 0 : s.metalness,
+      transparent: s.transparent, opacity: s.opacity, side: s.side, alphaTest: s.alphaTest, depthWrite: s.depthWrite, envMapIntensity: s.envMapIntensity,
+    });
+    r.name = s.name; swap.set(m, r); return r;
+  };
+  root.traverse((o) => {
+    const mesh = o as THREE.Mesh; if (!mesh.material) return;
+    mesh.material = Array.isArray(mesh.material) ? mesh.material.map(lite) : lite(mesh.material);
+  });
+  for (const t of drop) t.dispose();
 }

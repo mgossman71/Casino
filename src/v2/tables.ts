@@ -26,7 +26,7 @@ function blackjackLayout(spanish: boolean, highlightSeat = 3): THREE.Texture {
   const [cv, g] = canvas(W, H);
   feltBase(g, W, H, spanish ? '#1a4a85' : '#11663a', spanish ? '#0a2448' : '#073a20', W / 2, H * 0.45);
   // fine fibers
-  const img = g.getImageData(0, 0, W, H); for (let i = 0; i < img.data.length; i += 4) { const n = (Math.random() - 0.5) * 16; img.data[i] += n; img.data[i + 1] += n; img.data[i + 2] += n; } g.putImageData(img, 0, 0);
+  const img = g.getImageData(0, 0, g.canvas.width, g.canvas.height); for (let i = 0; i < img.data.length; i += 4) { const n = (Math.random() - 0.5) * 16; img.data[i] += n; img.data[i + 1] += n; img.data[i + 2] += n; } g.putImageData(img, 0, 0);
   g.fillStyle = INK; g.strokeStyle = INK; g.textAlign = 'center'; g.textBaseline = 'middle';
   const cx = W / 2, cy = 0;
   arcText(g, spanish ? 'SPANISH 21  ·  BLACKJACK PAYS 3 TO 2' : 'BLACKJACK PAYS 3 TO 2', cx, cy, 0.42 * s, '700 118px Cinzel', 1.08);
@@ -114,7 +114,7 @@ export function rouletteTable(layoutDraw: (g: CanvasRenderingContext2D, px: (x: 
   const px = (x: number, z: number): [number, number] => [(x / L + 0.5) * CW, (0.5 + z / W) * CH];
   const [cv, g] = canvas(CW, CH);
   feltBase(g, CW, CH, '#11663a', '#073a20');
-  const img = g.getImageData(0, 0, CW, CH); for (let i = 0; i < img.data.length; i += 4) { const n = (Math.random() - 0.5) * 16; img.data[i] += n; img.data[i + 1] += n; img.data[i + 2] += n; } g.putImageData(img, 0, 0);
+  const img = g.getImageData(0, 0, g.canvas.width, g.canvas.height); for (let i = 0; i < img.data.length; i += 4) { const n = (Math.random() - 0.5) * 16; img.data[i] += n; img.data[i + 1] += n; img.data[i + 2] += n; } g.putImageData(img, 0, 0);
   layoutDraw(g, px, s);
   const fg = new THREE.ShapeGeometry(shape, 64);
   const p = fg.attributes.position, uv = fg.attributes.uv;
