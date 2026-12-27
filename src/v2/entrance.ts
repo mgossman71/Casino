@@ -60,7 +60,9 @@ export class Entrance {
     const soundBtn = this.overlay.querySelector('.ent-sound') as HTMLButtonElement;
     const setSoundLabel = () => (soundBtn.textContent = this.music.on ? '♪ Sound off' : '♪ Sound on');
     soundBtn.addEventListener('click', (e) => { e.stopPropagation(); this.music.toggle(); setSoundLabel(); });
-    host.addEventListener('pointerdown', () => { if (!this.music.started) { this.music.start(); setSoundLabel(); } }, { once: true });
+    // the first click on the scene starts the sound, but not a click on Enter (we're leaving anyway)
+    const kick = (e: PointerEvent) => { if ((e.target as HTMLElement).closest('.ent-enter, .ent-sound')) return; host.removeEventListener('pointerdown', kick); if (!this.music.started) { this.music.start(); setSoundLabel(); } };
+    host.addEventListener('pointerdown', kick);
     this.overlay.querySelector('.ent-enter')!.addEventListener('click', () => { this.music.fadeOut(); onEnter(); });
 
     this.ro = new ResizeObserver(() => this.resize()); this.ro.observe(host); this.resize();
@@ -328,7 +330,7 @@ function archWindowTexture() {
 // ---------- original music + water sound (WebAudio, no recordings) ----------
 class ShowMusic {
   ctx: AudioContext | null = null; started = false; on = false;
-  private master!: GainNode; private water!: GainNode; private bpm = 72; private startAt = 0; private timer?: ReturnType<typeof setInterval>; private nextBar = 0;
+  private master!: GainNode; private water!: GainNode; private sources: AudioScheduledSourceNode[] = []; private bpm = 72; private startAt = 0; private timer?: ReturnType<typeof setInterval>; private nextBar = 0;
   /** Beat position (in beats) used by the fountain choreography; runs even before sound starts. */
   beatTime(t: number) { return this.ctx && this.started ? (this.ctx.currentTime - this.startAt) * this.bpm / 60 : t * this.bpm / 60; }
   start() {
@@ -336,19 +338,37 @@ class ShowMusic {
     const ctx = (this.ctx = new AudioContext()); this.started = true; this.on = true;
     this.master = ctx.createGain(); this.master.gain.value = 0.0; this.master.connect(ctx.destination);
     this.master.gain.linearRampToValueAtTime(0.55, ctx.currentTime + 2);
-    // water: two filtered noise layers
-    const buf = ctx.createBuffer(1, ctx.sampleRate * 3, ctx.sampleRate); const d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-    this.water = ctx.createGain(); this.water.gain.value = 0.15; this.water.connect(this.master);
-    for (const [f, q] of [[900, 0.5], [3200, 0.8]] as const) { const s = ctx.createBufferSource(); s.buffer = buf; s.loop = true; const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = q; s.connect(bp).connect(this.water); s.start(); }
+    // water: soft "brown" noise (deep rush of falling water) with a little gentle splash, no bright hiss
+    const len = ctx.sampleRate * 4, buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
+    let last = 0; for (let i = 0; i < len; i++) { last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02; d[i] = last * 3.5; }
+    const fade = Math.floor(ctx.sampleRate * 0.05); for (let i = 0; i < fade; i++) { const k = i / fade; d[i] *= k; d[len - 1 - i] *= k; } // seamless loop, no click
+    this.water = ctx.createGain(); this.water.gain.value = 0.12; this.water.connect(this.master);
+    for (const [type, f, gain] of [['lowpass', 700, 1], ['bandpass', 1800, 0.25]] as const) {
+      const s = ctx.createBufferSource(); s.buffer = buf; s.loop = true; s.playbackRate.value = type === 'lowpass' ? 1 : 1.7;
+      const flt = ctx.createBiquadFilter(); flt.type = type; flt.frequency.value = f; flt.Q.value = 0.7;
+      const g = ctx.createGain(); g.gain.value = gain;
+      s.connect(flt).connect(g).connect(this.water); s.start(); this.sources.push(s);
+    }
     this.startAt = ctx.currentTime + 0.1; this.nextBar = 0;
     this.timer = setInterval(() => this.schedule(), 200);
   }
-  toggle() { if (!this.started) { this.start(); return; } this.on = !this.on; this.master.gain.setTargetAtTime(this.on ? 0.55 : 0, this.ctx!.currentTime, 0.2); }
-  fadeOut() { if (this.ctx) this.master.gain.setTargetAtTime(0, this.ctx.currentTime, 0.4); }
-  stop() { clearInterval(this.timer); setTimeout(() => void this.ctx?.close(), 1500); }
-  setIntensity(x: number) { if (this.water && this.ctx) this.water.gain.setTargetAtTime(0.08 + 0.35 * x, this.ctx.currentTime, 0.3); }
+  toggle() { if (!this.started) { this.start(); return; } if (!this.ctx) return; this.on = !this.on; const g = this.master.gain, now = this.ctx.currentTime; g.cancelScheduledValues(now); g.setValueAtTime(g.value, now); g.setTargetAtTime(this.on ? 0.55 : 0, now, 0.2); }
+  /** Fade everything out smoothly (cancels any fade-in still in progress). */
+  fadeOut(sec = 0.35) {
+    if (!this.ctx) return;
+    const g = this.master.gain, now = this.ctx.currentTime;
+    g.cancelScheduledValues(now); g.setValueAtTime(g.value, now); g.linearRampToValueAtTime(0, now + sec);
+  }
+  stop() {
+    clearInterval(this.timer);
+    if (!this.ctx) return;
+    this.fadeOut(0.25);
+    const ctx = this.ctx; this.ctx = null;
+    setTimeout(() => { for (const s of this.sources) try { s.stop(); } catch { /* already stopped */ } void ctx.close(); }, 300);
+  }
+  setIntensity(x: number) { if (this.water && this.ctx) this.water.gain.setTargetAtTime(0.07 + 0.25 * x, this.ctx.currentTime, 0.3); }
   private schedule() {
-    const ctx = this.ctx!; const barLen = (60 / this.bpm) * 4;
+    const ctx = this.ctx; if (!ctx) return; const barLen = (60 / this.bpm) * 4;
     while (this.startAt + this.nextBar * barLen < ctx.currentTime + 1.2) { this.playBar(this.nextBar, this.startAt + this.nextBar * barLen, barLen); this.nextBar++; }
   }
   // D major progression: D – Bm – G – A, swelling with the show phrases
