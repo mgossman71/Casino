@@ -74,8 +74,27 @@ Open **http://localhost:8080**. HTTP and WebSocket share port 8080.
 | `ADMIN_USERNAME`, `ADMIN_PASSWORD` | Backup admin account, re-applied on every start (optional) |
 | `DEFAULT_INVITES` | Invites each new member gets (default 3) |
 | `INVITE_DAYS` | How long an invite link stays valid (default 7 days) |
-| `ALLOWED_ORIGIN` | Your public URL, e.g. `https://casino.example.com`. WebSocket connections from other origins are rejected |
-| `COOKIE_SECURE` | Set to `1` behind HTTPS. Cookies are also marked Secure automatically when the proxy sends `X-Forwarded-Proto: https` |
+| `ALLOWED_ORIGIN` | Optional. The exact address players use to open the site, e.g. `https://casino.yourdomain.com`. Leave empty to allow any address. **Read the warning below** |
+| `COOKIE_SECURE` | `1` only when the site is served over **https**; `0` for plain `http://`. Cookies are also marked Secure automatically when the proxy sends `X-Forwarded-Proto: https` |
+
+> [!IMPORTANT]
+> **Set `ALLOWED_ORIGIN` and `COOKIE_SECURE` to match how players reach your site.** If you copied `.env.example` and kept placeholder values, logins and live play will break.
+>
+> **`ALLOWED_ORIGIN`** controls which website address may open the game's live connection (the connection behind the online counter, live tables, poker, challenges and balance updates). If it's set and doesn't **exactly** match the address in the browser's address bar, the server refuses the connection and players see:
+>
+> *"The live connection was blocked by the server's ALLOWED_ORIGIN setting. Set it to this site's exact address (or leave it empty) in .env, then restart."*
+>
+> The server log shows the address it received and the one it expected. Use the scheme and host only, with no path and no trailing slash. `http` vs `https`, `www.`, and any port all count:
+>
+> | Players open the site at | Set |
+> |---|---|
+> | `https://casino.yourdomain.com` | `ALLOWED_ORIGIN=https://casino.yourdomain.com` |
+> | `http://192.168.1.50:8080` | `ALLOWED_ORIGIN=http://192.168.1.50:8080` |
+> | Several addresses, or you're not sure | `ALLOWED_ORIGIN=` (empty: any address is allowed) |
+>
+> **`COOKIE_SECURE=1`** only works over **https**. On plain `http://`, browsers throw away the login cookie, so login fails and the app tells you so. Use `COOKIE_SECURE=0` until the site is behind HTTPS.
+>
+> After editing `.env`, restart with `docker compose up -d`.
 
 **Data** is stored in the `casino-data` Docker volume (`/data/casino.db`, SQLite). To back it up, stop the container and copy `casino.db` plus any `-wal`/`-shm` files.
 
