@@ -97,3 +97,23 @@ export function sheet(title: string, html: string) {
 
 export interface GameCtx { bank: Bankroll; host: HTMLElement; back: () => void }
 export interface MGame { dispose(): void }
+
+/** Show a chip with the amount on a bet spot (or clear it). */
+export function spotChip(spot: HTMLElement, amount: number) {
+  let c = spot.querySelector(':scope > .mspot') as HTMLElement | null;
+  if (!amount) { c?.remove(); spot.classList.remove('bet'); return; }
+  if (!c) c = el('span', 'mspot', '', spot);
+  const v = [100000, 25000, 10000, 5000, 1000, 500, 100, 25, 5, 1].find((d) => amount >= d) ?? 1;
+  c.style.backgroundImage = `url(${chipUrl(v)})`;
+  c.textContent = amount >= 1e6 ? `${+(amount / 1e6).toFixed(1)}M` : amount >= 1000 ? `${+(amount / 1000).toFixed(1)}K` : String(amount);
+  spot.classList.add('bet');
+}
+/** Tap to add, long-press (or right-click) to remove. */
+export function onSpot(spot: HTMLElement, add: () => void, remove: () => void) {
+  let timer = 0, long = false;
+  spot.addEventListener('pointerdown', () => { long = false; timer = window.setTimeout(() => { long = true; buzz(30); remove(); }, 480); });
+  const cancel = () => clearTimeout(timer);
+  spot.addEventListener('pointerup', cancel); spot.addEventListener('pointerleave', cancel); spot.addEventListener('pointercancel', cancel);
+  spot.addEventListener('click', (e) => { e.preventDefault(); if (long) return; buzz(); add(); });
+  spot.addEventListener('contextmenu', (e) => { e.preventDefault(); remove(); });
+}

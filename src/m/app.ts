@@ -15,6 +15,11 @@ import { el } from '../ui/dom';
 import { fmt } from '../ui/fmt';
 import { mtoast, GameCtx, MGame, sheet, buzz } from './kit';
 import { mobileBlackjack } from './blackjack';
+import { mobileRoulette } from './roulette';
+import { mobileSlots } from './slots';
+import { mobileVideoPoker } from './videopoker';
+import { mobileBaccarat } from './baccarat';
+import { mobileCraps } from './craps';
 
 document.body.classList.add('m');
 // mobile web-app setup: no pinch zoom, draw under the notch, add-to-home-screen
@@ -29,6 +34,12 @@ const man = el('link', '', '', document.head) as HTMLLinkElement; man.rel = 'man
 const MOBILE: Record<string, (ctx: GameCtx) => MGame> = {
   blackjack: (c) => mobileBlackjack(c),
   spanish21: (c) => mobileBlackjack(c, true),
+  roulette: (c) => mobileRoulette(c, 'eu'),
+  'roulette-us': (c) => mobileRoulette(c, 'us'),
+  'slots-0': (c) => mobileSlots(c, 0), 'slots-1': (c) => mobileSlots(c, 1), 'slots-2': (c) => mobileSlots(c, 2), 'slots-3': (c) => mobileSlots(c, 3),
+  'vp-jacks': (c) => mobileVideoPoker(c, 'jacks'), 'vp-deuces': (c) => mobileVideoPoker(c, 'deuces'), 'vp-dbonus': (c) => mobileVideoPoker(c, 'dbonus'),
+  baccarat: (c) => mobileBaccarat(c, false), minibac: (c) => mobileBaccarat(c, true),
+  craps: (c) => mobileCraps(c),
 };
 
 const me = await ensureLoggedIn();
