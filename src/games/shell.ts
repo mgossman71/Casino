@@ -17,8 +17,8 @@ export abstract class Shell {
   abstract readonly name: string;
   abstract readonly rulesHtml: string;
   abstract readonly tutorial: TutorialStep[];
-  limits = { min: 5, max: 5000 };
-  chips = [1, 5, 25, 100, 500, 1000];
+  limits = { min: 500, max: 500_000 };
+  chips = [100, 500, 1000, 5000, 25000, 100000];
   protected useChips = true;
   group = new THREE.Group();
   top = TABLE_H; // felt height
@@ -30,7 +30,7 @@ export abstract class Shell {
   bets: Record<string, number> = {};
   stacks: Record<string, THREE.Group> = {};
   lastBets: Record<string, number> = {};
-  chipValue = 25;
+  chipValue = 1000;
   bettingOpen = true;
   busy = false;
   active = false;

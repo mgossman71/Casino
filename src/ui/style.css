@@ -85,3 +85,6 @@ table.pay td:last-child { text-align: right; color: #ffd77a; }
 .col { display: flex; flex-direction: column; gap: 8px; }
 table.stats tr.me td { background: #c9a04322; } table.admin tr.off td { opacity: .5; } table.admin td { font-size: 13px; }
 code { background: #0008; padding: 1px 5px; border-radius: 4px; font-size: 13px; }
+
+.c5000 { background: #9b4a1a; color: #fff; border-color: #f4f1ea; } .c10000 { background: #1d6f8c; color: #fff; border-color: #f4f1ea; }
+.c25000 { background: #2f7d3a; color: #f2d36b; border-color: #f2d36b; } .c100000 { background: #a01848; color: #f2d36b; border-color: #f2d36b; font-size: 12px; }

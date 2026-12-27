@@ -69,9 +69,9 @@ export const GAMES: GameInfo[] = [
   { id: 'live-roulette', name: 'Live Roulette', blurb: 'Everyone bets on the same spin.', art: '◉', tone: 'red', group: 'Live with Other Players', tag: 'LIVE' },
   { id: 'live-baccarat', name: 'Live Baccarat', blurb: 'Shared coup, shared suspense.', art: '🂹', tone: 'red', group: 'Live with Other Players', tag: 'LIVE' },
   { id: 'live-craps', name: 'Live Craps', blurb: 'Take turns as the shooter.', art: '⚅', group: 'Live with Other Players', tag: 'LIVE' },
-  { id: 'holdem-5', name: "Hold'em $2.5/$5", blurb: 'Limit poker vs real players (bots fill seats).', art: '♠', tone: 'blue', group: 'Poker Room', tag: 'LIVE' },
-  { id: 'holdem-10', name: "Hold'em $5/$10", blurb: 'Limit poker vs real players.', art: '♠', tone: 'blue', group: 'Poker Room', tag: 'LIVE' },
-  { id: 'holdem-25', name: "Hold'em $12.5/$25", blurb: 'Higher stakes limit poker.', art: '♠', tone: 'blue', group: 'Poker Room', tag: 'LIVE' },
+  { id: 'holdem-5', name: "Hold'em $250/$500", blurb: 'Limit poker vs real players (bots fill seats).', art: '♠', tone: 'blue', group: 'Poker Room', tag: 'LIVE' },
+  { id: 'holdem-10', name: "Hold'em $500/$1K", blurb: 'Limit poker vs real players.', art: '♠', tone: 'blue', group: 'Poker Room', tag: 'LIVE' },
+  { id: 'holdem-25', name: "Hold'em $1,250/$2,500", blurb: 'Higher stakes limit poker.', art: '♠', tone: 'blue', group: 'Poker Room', tag: 'LIVE' },
 ];
 
 export function lobby(root: HTMLElement, onPick: (id: string) => void, onChallenge: () => void) {
@@ -117,7 +117,7 @@ export function buttons(host: HTMLElement, list: { id: string; label: string; go
   host.innerHTML = '';
   for (const b of list) { const e = el('button', `btn2 ${b.gold ? 'gold' : ''} ${b.rec ? 'rec' : ''} ${b.danger ? 'danger' : ''}`, b.label, host); e.dataset.id = b.id; e.disabled = !!b.disabled; e.addEventListener('click', b.onClick); }
 }
-const CHIP_CSS: Record<number, [string, string, string]> = { 1: ['#f1ede4', '#1f4fa8', '#1f4fa8'], 5: ['#b5121b', '#f1ede4', '#fff'], 25: ['#16703a', '#f1ede4', '#fff'], 100: ['#141414', '#f1ede4', '#fff'], 500: ['#5d2a8a', '#f3d270', '#f3d270'], 1000: ['#e3a816', '#141414', '#141414'] };
+const CHIP_CSS: Record<number, [string, string, string]> = { 1: ['#f1ede4', '#1f4fa8', '#1f4fa8'], 5: ['#b5121b', '#f1ede4', '#fff'], 25: ['#16703a', '#f1ede4', '#fff'], 100: ['#141414', '#f1ede4', '#fff'], 500: ['#5d2a8a', '#f3d270', '#f3d270'], 1000: ['#e3a816', '#141414', '#141414'], 5000: ['#8c3d12', '#f1ede4', '#fff'], 10000: ['#1d6f8c', '#f1ede4', '#fff'], 25000: ['#2f7d3a', '#f3d270', '#f3d270'], 100000: ['#a01848', '#f3d270', '#f3d270'], 500000: ['#e9e4d6', '#a01848', '#a01848'] };
 export function chipPicker(host: HTMLElement, values: number[], initial: number, onPick: (v: number) => void) {
   host.innerHTML = '';
   for (const v of values) {

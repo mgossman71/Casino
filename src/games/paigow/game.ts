@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { Shell, Ctx, basicTutorial } from '../shell';
 import { buildHalfRound, hrSeat, card } from '../common/halfround';
 import { pgDeck, PGCard, houseWay, validSplit, settlePG, describe5, eval2 } from './rules';
-import { toast } from '../../ui/hud';
+import { toast, fmt } from '../../ui/hud';
 import { audio } from '../../core/audio';
 
 export class PaiGow extends Shell {
@@ -16,9 +16,9 @@ export class PaiGow extends Shell {
   constructor(ctx: Ctx, at: THREE.Vector3, rotY = 0) {
     super(ctx, at, rotY);
     this.spots = [{ id: 'bet', x: 0, z: 0.92, w: 0.14, h: 0.14, shape: 'circle', label: 'BET', explain: '<b>Bet</b>: pays 1:1 (minus a 5% commission) if both of your hands beat the dealer\'s.' }];
-    buildHalfRound(this, { color: '#5e1020', title: 'PAI GOW POKER', sub: 'Winning hands pay 1:1 less 5% commission', sign: 'PAI GOW POKER', signSub: '$10 – $2,000', shoe: false,
+    buildHalfRound(this, { color: '#5e1020', title: 'PAI GOW POKER', sub: 'Winning hands pay 1:1 less 5% commission', sign: 'PAI GOW POKER', signSub: '$1,000 – $200,000', shoe: false,
       extra: [{ x: -0.14, z: 0.75, w: 0.15, h: 0.07, label: 'LOW', noOutline: false }, { x: 0.12, z: 0.75, w: 0.24, h: 0.07, label: 'HIGH' }] });
-    this.limits = { min: 10, max: 2000 };
+    this.limits = { min: 1_000, max: 200_000 };
   }
   seat() { return hrSeat(); }
   protected onOpen() { this.betting(); }
@@ -51,7 +51,7 @@ export class PaiGow extends Shell {
   }
   private split() { if (this.low.size !== 2) return null; return { low: [...this.low].map((i) => this.hand[i]), high: this.hand.filter((_, i) => !this.low.has(i)) }; }
   private async round() {
-    if (!this.bets.bet || this.bets.bet < this.limits.min) return toast('Minimum bet is $10.');
+    if (!this.bets.bet || this.bets.bet < this.limits.min) return toast(`Minimum bet is ${fmt(this.limits.min)}.`);
     if (!this.commit()) return;
     this.bettingOpen = false; this.busy = true; this.showChips(false); this.setButtons([]); this.coach.clearHint();
     await this.clearCards();

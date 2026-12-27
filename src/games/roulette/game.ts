@@ -29,7 +29,7 @@ export class Roulette extends Shell {
     super(ctx, at, rotY);
     this.id = variant === 'eu' ? 'roulette-eu' : 'roulette-us';
     this.name = variant === 'eu' ? 'European Roulette' : 'American Roulette';
-    this.limits = { min: 1, max: 1000 };
+    this.limits = { min: 100, max: 100_000 };
     this.order = variant === 'eu' ? EU_WHEEL : US_WHEEL;
     this.defs = allBets(variant);
     const edge = variant === 'eu' ? '2.70%' : '5.26%';
@@ -39,7 +39,7 @@ export class Roulette extends Shell {
       <h4>House edge</h4><p><b>${edge}</b> on every bet${variant === 'us' ? ', except the top line (7.89%)' : ''}. ${variant === 'us' ? 'The European wheel nearby has about half the house edge. Play there when you can!' : 'European roulette has half the house edge of American roulette.'} No betting system can change the edge.</p>`;
     this.spots = this.makeSpots();
     buildOval(this, {
-      L: 3.0, W: 1.3, color: '#0d5a34', sign: variant === 'eu' ? 'EUROPEAN ROULETTE' : 'AMERICAN ROULETTE', signSub: variant === 'eu' ? 'Single zero · $1 – $1,000' : 'Double zero · $1 – $1,000', stools: [-0.1, 0.5, 1.1],
+      L: 3.0, W: 1.3, color: '#0d5a34', sign: variant === 'eu' ? 'EUROPEAN ROULETTE' : 'AMERICAN ROULETTE', signSub: variant === 'eu' ? 'Single zero · $100 – $100,000' : 'Double zero · $100 – $100,000', stools: [-0.1, 0.5, 1.1],
       draw: (c, px, sc) => {
         c.strokeStyle = '#eadcae'; c.lineWidth = 4;
         const [a, b] = px(X0 - CW * 1.5, zRow(2) - CH / 2), [d, e] = px(xCol(12) + CW / 2, zRow(0) + CH / 2);

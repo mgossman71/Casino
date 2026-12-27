@@ -13,7 +13,7 @@ CREATE TABLE IF NOT EXISTS users (
   username TEXT NOT NULL UNIQUE COLLATE NOCASE,
   pass_hash TEXT NOT NULL,
   role TEXT NOT NULL DEFAULT 'player',
-  cash REAL NOT NULL DEFAULT 10000,
+  cash REAL NOT NULL DEFAULT 1000000,
   markers REAL NOT NULL DEFAULT 0,
   invites_left INTEGER NOT NULL DEFAULT 3,
   prefs TEXT NOT NULL DEFAULT '{}',
@@ -61,4 +61,17 @@ export interface UserRow { id: number; username: string; pass_hash: string; role
 export function tx<T>(fn: () => T): T {
   db.exec('BEGIN IMMEDIATE');
   try { const r = fn(); db.exec('COMMIT'); return r; } catch (e) { db.exec('ROLLBACK'); throw e; }
+}
+
+// One-time migration: the economy moved from a $10,000 to a $1,000,000 starting bankroll.
+// Existing players get the difference, which leaves their leaderboard result (cash − start − markers) unchanged.
+db.exec('CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT)');
+if (!db.prepare("SELECT 1 FROM meta WHERE key = 'economy_v2'").get()) {
+  tx(() => {
+    const users = db.prepare('SELECT id FROM users').all() as { id: number }[];
+    const log = db.prepare("INSERT INTO ledger (user_id, t, game, kind, amount, note) VALUES (?, ?, 'cage', 'grant', 990000, 'economy x100')");
+    for (const u of users) log.run(u.id, Date.now());
+    db.prepare('UPDATE users SET cash = ROUND(cash + 990000, 2)').run();
+    db.prepare("INSERT INTO meta (key, value) VALUES ('economy_v2', ?)").run(String(Date.now()));
+  });
 }

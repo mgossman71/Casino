@@ -119,9 +119,9 @@ const LEGACY: Record<string, { title: string; make: (ctx: Ctx) => Shell }> = {
   'live-roulette': { title: 'Live European Roulette', make: (c) => new LiveRoulette(c, O) },
   'live-baccarat': { title: 'Live Baccarat', make: (c) => new LiveBaccarat(c, O) },
   'live-craps': { title: 'Live Craps', make: (c) => new LiveCraps(c, O) },
-  'holdem-5': { title: "Live Hold'em $2.5/$5", make: (c) => new HoldemRoom(c, O, 0, 5, 1) },
-  'holdem-10': { title: "Live Hold'em $5/$10", make: (c) => new HoldemRoom(c, O, 0, 10, 2) },
-  'holdem-25': { title: "Live Hold'em $12.5/$25", make: (c) => new HoldemRoom(c, O, 0, 25, 3) },
+  'holdem-5': { title: "Live Hold'em $250/$500", make: (c) => new HoldemRoom(c, O, 0, 500, 1) },
+  'holdem-10': { title: "Live Hold'em $500/$1,000", make: (c) => new HoldemRoom(c, O, 0, 1000, 2) },
+  'holdem-25': { title: "Live Hold'em $1,250/$2,500", make: (c) => new HoldemRoom(c, O, 0, 2500, 3) },
   'private-holdem': { title: 'Private Heads-up Table', make: (c) => { const h = new HoldemRoom(c, O, 0, 10, 1); h.privateTable = true; if (pendingPrivate) h.bind(pendingPrivate.room, pendingPrivate.title); return h; } },
   duel: { title: 'Private Duel Table', make: (c) => { const d = new DuelTable(c, O); if (pendingPrivate) d.bind(pendingPrivate.room); return d; } },
 };

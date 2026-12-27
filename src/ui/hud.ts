@@ -70,12 +70,12 @@ export class Hud {
       <table class="pay stats"><tr><th>Player</th><th></th></tr>${others.map((u) => `<tr><td>${esc(u.name)}</td><td><button class="btn small gold" data-ch="${u.id}">Challenge</button></td></tr>`).join('') || '<tr><td colspan=2>Nobody else is online right now. Send an invite!</td></tr>'}</table>
       <p class="muted">You can also join the <b>Live Tables</b> on the casino floor to play alongside everyone.</p>`);
     const gameSel = m.querySelector('#ch-game') as HTMLSelectElement, stakeSel = m.querySelector('#ch-stake') as HTMLSelectElement;
-    const fill = () => { stakeSel.innerHTML = (gameSel.value === 'holdem' ? [10, 20, 50, 100].map((b) => `<option value="${b}">$${b / 2}/$${b} (buy-in ${fmt(b * 40)})</option>`) : [5, 10, 25, 100, 500].map((v) => `<option value="${v}">${fmt(v)} per round</option>`)).join(''); };
+    const fill = () => { stakeSel.innerHTML = (gameSel.value === 'holdem' ? [1000, 2000, 5000, 10000].map((b) => `<option value="${b}">${fmt(b / 2)}/${fmt(b)} (buy-in ${fmt(b * 40)})</option>`) : [500, 1000, 2500, 10000, 50000].map((v) => `<option value="${v}">${fmt(v)} per round</option>`)).join(''); };
     gameSel.addEventListener('change', fill); fill();
     m.querySelectorAll<HTMLButtonElement>('[data-ch]').forEach((b) => b.addEventListener('click', () => { this.onChallenge?.(Number(b.dataset.ch), gameSel.value, Number(stakeSel.value)); m.remove(); }));
   }
   challengeInvite(from: string, game: string, stake: number, need: number, answer: (yes: boolean) => void) {
-    const what = game === 'holdem' ? `Heads-up Hold'em at $${stake / 2}/$${stake} (buy-in ${fmt(need)})` : `a High-Card Duel at ${fmt(stake)} per round`;
+    const what = game === 'holdem' ? `Heads-up Hold'em at ${fmt(stake / 2)}/${fmt(stake)} (buy-in ${fmt(need)})` : `a High-Card Duel at ${fmt(stake)} per round`;
     const m = modal('Challenge!', `<p><b>${esc(from)}</b> challenges you to ${what}.</p><div class="row"><button class="btn gold" id="ch-yes">Accept</button><button class="btn" id="ch-no">Decline</button></div><p class="muted">This invitation expires in 60 seconds.</p>`);
     audio.win();
     let done = false;
@@ -108,7 +108,7 @@ export class Hud {
   async leaderboard() {
     const r = await api<{ leaders: { username: string; cash: number; markers: number; net: number }[] }>('/api/leaderboard').catch((e) => { toast(e.message); return null; });
     if (!r) return;
-    modal('Leaderboard', `<p>Ranked by lifetime result: bankroll minus the starting $10,000 minus markers taken.</p>
+    modal('Leaderboard', `<p>Ranked by lifetime result: bankroll minus the starting ${fmt(STARTING_BANKROLL)} minus markers taken.</p>
       <table class="pay stats"><tr><th>#</th><th>Player</th><th>Bankroll</th><th>Markers</th><th>Result</th></tr>${r.leaders.map((l, i) => `<tr${l.username === this.bank.me.username ? ' class="me"' : ''}><td>${i + 1}</td><td>${esc(l.username)}</td><td>${fmt(l.cash)}</td><td>${fmt(l.markers)}</td><td class="${l.net >= 0 ? 'pos' : 'neg'}">${l.net >= 0 ? '+' : '−'}${fmt(Math.abs(l.net))}</td></tr>`).join('')}</table>`);
   }
 
@@ -172,7 +172,7 @@ export class Hud {
       const post = async (id: string, body: unknown, msg: string) => { try { await api(`/api/admin/users/${id}`, { body }); toast(msg); void render(); } catch (e) { toast((e as Error).message); } };
       m.querySelectorAll<HTMLInputElement>('[data-inv]').forEach((i) => i.addEventListener('change', () => post(i.dataset.inv!, { invitesLeft: Number(i.value) }, 'Invite allowance updated.')));
       m.querySelectorAll<HTMLButtonElement>('[data-pw]').forEach((b) => b.addEventListener('click', () => { const p = prompt('New temporary password (8+ characters). Give it to the player privately:'); if (p) void post(b.dataset.pw!, { newPassword: p }, 'Password reset. The player has been logged out everywhere.'); }));
-      m.querySelectorAll<HTMLButtonElement>('[data-chips]').forEach((b) => b.addEventListener('click', () => { const a = Number(prompt('Add chips (use a negative number to remove):', '10000')); if (a) void post(b.dataset.chips!, { addChips: a }, 'Bankroll adjusted.'); }));
+      m.querySelectorAll<HTMLButtonElement>('[data-chips]').forEach((b) => b.addEventListener('click', () => { const a = Number(prompt('Add chips (use a negative number to remove):', '1000000')); if (a) void post(b.dataset.chips!, { addChips: a }, 'Bankroll adjusted.'); }));
       m.querySelectorAll<HTMLButtonElement>('[data-role]').forEach((b) => b.addEventListener('click', () => post(b.dataset.role!, { role: b.dataset.to }, 'Role changed.')));
       m.querySelectorAll<HTMLButtonElement>('[data-dis]').forEach((b) => b.addEventListener('click', () => post(b.dataset.dis!, { disabled: b.dataset.to === '1' }, b.dataset.to === '1' ? 'Account disabled.' : 'Account enabled.')));
     };

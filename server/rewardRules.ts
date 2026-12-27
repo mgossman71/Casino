@@ -1,11 +1,11 @@
 /** Pure reward rules (no database), so they can be unit-tested. */
-export const DAILY_LADDER = [1_000, 1_500, 2_000, 2_500, 3_000, 4_000, 5_000];
-export const REFILL_BELOW = 100;
-export const REFILL_TO = 2_000;
+export const DAILY_LADDER = [100_000, 150_000, 200_000, 300_000, 400_000, 600_000, 1_000_000];
+export const REFILL_BELOW = 10_000;
+export const REFILL_TO = 250_000;
 export const REFILL_COOLDOWN_MS = 4 * 3600e3;
 /** Daily spin wheel: [amount, weight]. Order = segment order on the wheel. */
 export const WHEEL: [number, number][] = [
-  [500, 30], [1_000, 25], [750, 28], [2_500, 10], [1_500, 18], [5_000, 5], [1_000, 25], [25_000, 1], [750, 28], [10_000, 2],
+  [50_000, 30], [100_000, 25], [75_000, 28], [250_000, 10], [150_000, 18], [500_000, 5], [100_000, 25], [2_000_000, 1], [75_000, 28], [1_000_000, 2],
 ];
 
 /** Local calendar day as YYYY-MM-DD. */

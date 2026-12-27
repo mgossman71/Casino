@@ -20,7 +20,7 @@ export abstract class RoundRoom extends Room {
   players = new Map<number, Player>();
   phase: 'idle' | 'betting' | 'playing' | 'results' = 'idle';
   deadline = 0; round = 0; history: unknown[] = [];
-  betWindow = 15_000; maxBet = 5000; minTotal = 1;
+  betWindow = 15_000; maxBet = 500_000; minTotal = 1;
   private timer?: ReturnType<typeof setTimeout>;
   constructor(id: string, kind: string, title: string, public game: string) { super(id, kind, title); }
 
@@ -53,7 +53,7 @@ export abstract class RoundRoom extends Room {
         const id = String(m.spot), amt = Math.floor(Number(m.amount) * 100) / 100;
         if (!(amt > 0)) return;
         const err = this.validBet(id, p); if (err) return this.toUser(c.user.id, { t: 'toast', msg: err });
-        if ((p.bets[id] ?? 0) + amt > this.maxBet) return this.toUser(c.user.id, { t: 'toast', msg: `Table maximum is $${this.maxBet} per spot.` });
+        if ((p.bets[id] ?? 0) + amt > this.maxBet) return this.toUser(c.user.id, { t: 'toast', msg: `Table maximum is $${this.maxBet.toLocaleString()} per spot.` });
         if (!debit(c.user.id, amt, this.game, `${this.id} ${id}`)) return this.toUser(c.user.id, { t: 'toast', msg: 'Not enough money in your bankroll.' });
         p.bets[id] = (p.bets[id] ?? 0) + amt;
         this.onBetPlaced(); this.sync(); break;
@@ -141,7 +141,7 @@ export class LiveRouletteRoom extends RoundRoom {
   defs; result: number | null = null;
   constructor(id: string, public variant: Variant) {
     super(id, 'roulette', variant === 'eu' ? 'Live European Roulette' : 'Live American Roulette', variant === 'eu' ? 'roulette-eu' : 'roulette-us');
-    this.defs = new Map(allBets(variant).map((d) => [d.id, d])); this.maxBet = 1000; this.betWindow = 20_000;
+    this.defs = new Map(allBets(variant).map((d) => [d.id, d])); this.maxBet = 100_000; this.betWindow = 20_000;
   }
   validBet(id: string) { return this.defs.has(id) ? null : 'Unknown bet.'; }
   publicState() { return { result: this.phase === 'playing' || this.phase === 'results' ? this.result : null, variant: this.variant }; }
@@ -157,7 +157,7 @@ export class LiveRouletteRoom extends RoundRoom {
 // ---------------- Baccarat ----------------
 export class LiveBaccaratRoom extends RoundRoom {
   shoe = new Shoe(8); coup: ReturnType<typeof playCoup> | null = null;
-  constructor(id: string) { super(id, 'baccarat', 'Live Baccarat', 'baccarat'); this.maxBet = 10000; }
+  constructor(id: string) { super(id, 'baccarat', 'Live Baccarat', 'baccarat'); this.maxBet = 1_000_000; }
   validBet(id: string) { return ['player', 'banker', 'tie', 'ppair', 'bpair'].includes(id) ? null : 'Unknown bet.'; }
   publicState() { return { coup: this.phase === 'playing' || this.phase === 'results' ? this.coup : null }; }
   async resolve() {
@@ -230,7 +230,7 @@ interface BJHand { cards: Card[]; bet: number; done: boolean; doubled: boolean; 
 export class LiveBlackjackRoom extends RoundRoom {
   shoe = new Shoe(6); dealer: Card[] = []; hands = new Map<number, BJHand[]>(); turn: { userId: number; hand: number } | null = null; holeShown = false;
   private resolveAct?: (a: string) => void;
-  constructor(id: string) { super(id, 'blackjack', 'Live Blackjack', 'blackjack'); this.minTotal = 10; }
+  constructor(id: string) { super(id, 'blackjack', 'Live Blackjack', 'blackjack'); this.minTotal = 1000; }
   validBet(id: string) { return id === 'main' ? null : 'Place your bet in the betting circle.'; }
   publicState() {
     return {

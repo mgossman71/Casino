@@ -197,7 +197,7 @@ export class FloorMap {
     this.add('live-blackjack', bj(false), 4, 2.3); this.add('live-roulette', roul(false), 11.5, 2.3, 0, -1.2); this.add('live-baccarat', ov('LIVE BACCARAT', '#5e1020', 3.2, 1.6), 19, 2.3, 0, -1.4);
     this.add('live-craps', ov('LIVE CRAPS', '#0d5a34', 3.6, 1.4, true), 4, 8.8, 0, -1.3);
     // poker room
-    this.add('holdem-5', ov("HOLD'EM $5", '#123d72', 2.6, 1.3), -18, 9, 0, -1.3); this.add('holdem-10', ov("HOLD'EM $10", '#123d72', 2.6, 1.3), -12, 9, 0, -1.3); this.add('holdem-25', ov("HOLD'EM $25", '#123d72', 2.6, 1.3), -6, 9, 0, -1.3);
+    this.add('holdem-5', ov("HOLD'EM $500", '#123d72', 2.6, 1.3), -18, 9, 0, -1.3); this.add('holdem-10', ov("HOLD'EM $1K", '#123d72', 2.6, 1.3), -12, 9, 0, -1.3); this.add('holdem-25', ov("HOLD'EM $2.5K", '#123d72', 2.6, 1.3), -6, 9, 0, -1.3);
     // machines along the back wall and the keno lounge
     const machines: [string, string, number][] = [['slots-0', '#c9142a', 0], ['slots-1', '#1a3db8', 0.62], ['slots-2', '#b8862a', 0.12], ['slots-3', '#0a8aa8', 0.5], ['vp-jacks', '#2a2ab8', 0.66], ['vp-deuces', '#1c8a3a', 0.33], ['vp-dbonus', '#8a1c8a', 0.85]];
     machines.forEach(([id, c, hue], i) => this.add(id, slotBank(c, hue), -15 + i * 5, -15.2, 0, 1.6));

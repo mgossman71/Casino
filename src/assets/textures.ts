@@ -111,6 +111,7 @@ export { faceTexture as cardFace, backTexture as cardBack } from '../v2/cards';
 export const CHIP_COLORS: Record<number, [string, string]> = {
   1: ['#f4f1ea', '#1d3f8f'], 5: ['#c4161c', '#f4f1ea'], 25: ['#1c7a35', '#f4f1ea'], 100: ['#151515', '#f4f1ea'],
   500: ['#5b2a86', '#f2d36b'], 1000: ['#e0a415', '#151515'], 5000: ['#9b4a1a', '#f4f1ea'],
+  10000: ['#1d6f8c', '#f4f1ea'], 25000: ['#2f7d3a', '#f2d36b'], 100000: ['#a01848', '#f2d36b'], 500000: ['#e9e4d6', '#a01848'],
 };
 const chipCache = new Map<string, THREE.Texture>();
 export function chipFace(value: number): THREE.Texture {

@@ -22,13 +22,13 @@ export class BigSix extends Shell {
   ];
   constructor(ctx: Ctx, at: THREE.Vector3, rotY = 0) {
     super(ctx, at, rotY);
-    this.limits = { min: 1, max: 500 };
+    this.limits = { min: 100, max: 50_000 };
     const ids = ['s1', 's2', 's5', 's10', 's20', 'joker', 'logo'] as const;
     this.spots = ids.map((id, i) => {
       const s = SEG_TYPES[id]; const n = WHEEL.filter((w) => w.id === id).length;
       return { id, x: -0.78 + i * 0.26, z: 0.05, w: 0.23, h: 0.3, label: s.label, sub: `${s.pays} to 1`, fill: s.color, ink: id === 's1' ? '#222' : '#fff', explain: `<b>${s.label}</b>: ${n} of 54 spaces · pays ${s.pays} to 1<br>House edge ${(edgeFor(id) * 100).toFixed(1)}%`, warn: edgeFor(id) > 0.17 ? `This bet's house edge is ${(edgeFor(id) * 100).toFixed(1)}%. The $1 bet is the "best" here, at 11.1%.` : undefined, name: s.label };
     });
-    buildOval(this, { L: 2.1, W: 0.8, color: '#5e1020', sign: 'BIG SIX', signSub: '$1 – $500', stools: [-0.5, 0.5], light: true });
+    buildOval(this, { L: 2.1, W: 0.8, color: '#5e1020', sign: 'BIG SIX', signSub: '$100 – $50,000', stools: [-0.5, 0.5], light: true });
     this.buildWheel();
   }
   private buildWheel() {

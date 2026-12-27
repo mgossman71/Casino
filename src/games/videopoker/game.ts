@@ -8,10 +8,10 @@ import { cardFace, cardBack } from '../../assets/textures';
 import { audio } from '../../core/audio';
 import { toast, fmt } from '../../ui/hud';
 
-const DENOMS = [0.25, 1, 5];
+const DENOMS = [25, 100, 500, 1000, 5000];
 export class VideoPoker extends Machine {
   id = 'videopoker'; name: string;
-  game: VPGame; denom = 1; coins = 5;
+  game: VPGame; denom = 100; coins = 5;
   hand: Card[] = []; held = [false, false, false, false, false]; deck: Card[] = [];
   phase: 'idle' | 'dealt' = 'idle'; result: string | null = null; lastWin = 0;
   advice: { mask: number; ev: number } | null = null;

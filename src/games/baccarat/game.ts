@@ -30,7 +30,7 @@ export class Baccarat extends Shell {
   constructor(ctx: Ctx, at: THREE.Vector3, rotY = 0, protected mini = false) {
     super(ctx, at, rotY);
     this.id = mini ? 'minibac' : 'baccarat'; this.name = mini ? 'Mini Baccarat' : 'Baccarat';
-    this.limits = mini ? { min: 10, max: 5000 } : { min: 25, max: 10000 };
+    this.limits = mini ? { min: 1_000, max: 500_000 } : { min: 2_500, max: 1_000_000 };
     this.group.userData.cardZones = [{ name: 'Player', test: (x: number) => x < 0 }, { name: 'Banker', test: () => true }];
     if (mini) {
       this.spots = [
@@ -40,7 +40,7 @@ export class Baccarat extends Shell {
         { id: 'bpair', x: -0.2, z: 0.77, w: 0.09, h: 0.09, shape: 'circle', label: 'B PAIR', explain: EXPL.bpair, warn: WARN.bpair, name: 'Banker Pair' },
         { id: 'ppair', x: 0.2, z: 0.77, w: 0.09, h: 0.09, shape: 'circle', label: 'P PAIR', explain: EXPL.ppair, warn: WARN.ppair, name: 'Player Pair' },
       ];
-      buildHalfRound(this, { color: '#0d5a34', title: 'MINI BACCARAT', sub: 'Banker pays 1:1 less 5% commission', sign: 'MINI BACCARAT', signSub: '$10 – $5,000', extra: [{ x: -0.25, z: 0.38, w: 0.3, h: 0.12, label: 'PLAYER', ink: '#9fc2ff' }, { x: 0.25, z: 0.38, w: 0.3, h: 0.12, label: 'BANKER', ink: '#ff9fa8' }] });
+      buildHalfRound(this, { color: '#0d5a34', title: 'MINI BACCARAT', sub: 'Banker pays 1:1 less 5% commission', sign: 'MINI BACCARAT', signSub: '$1,000 – $500,000', extra: [{ x: -0.25, z: 0.38, w: 0.3, h: 0.12, label: 'PLAYER', ink: '#9fc2ff' }, { x: 0.25, z: 0.38, w: 0.3, h: 0.12, label: 'BANKER', ink: '#ff9fa8' }] });
     } else {
       this.spots = [
         { id: 'tie', x: 0, z: 0.22, w: 0.4, h: 0.1, label: 'TIE PAYS 8 TO 1', explain: EXPL.tie, warn: WARN.tie, name: 'Tie' },
@@ -49,7 +49,7 @@ export class Baccarat extends Shell {
         { id: 'bpair', x: -0.45, z: 0.42, w: 0.14, h: 0.14, shape: 'circle', label: 'B PAIR', explain: EXPL.bpair, warn: WARN.bpair, name: 'Banker Pair' },
         { id: 'ppair', x: 0.45, z: 0.42, w: 0.14, h: 0.14, shape: 'circle', label: 'P PAIR', explain: EXPL.ppair, warn: WARN.ppair, name: 'Player Pair' },
       ];
-      buildOval(this, { L: 3.2, W: this.W, color: '#5e1020', sign: 'BACCARAT', signSub: '$25 – $10,000', stools: [-1.1, -0.55, 0, 0.55, 1.1],
+      buildOval(this, { L: 3.2, W: this.W, color: '#5e1020', sign: 'BACCARAT', signSub: '$2,500 – $1,000,000', stools: [-1.1, -0.55, 0, 0.55, 1.1],
         extra: [{ x: -0.4, z: -0.15, w: 0.5, h: 0.18, label: 'PLAYER', ink: '#9fc2ff' }, { x: 0.4, z: -0.15, w: 0.5, h: 0.18, label: 'BANKER', ink: '#ff9fa8' }],
         draw: (c, px) => { const [x, y] = px(0, -0.45); c.fillStyle = '#f1e4b8'; c.font = 'bold 70px Georgia'; c.textAlign = 'center'; c.fillText('BACCARAT', x, y); } });
       this.addShoe();

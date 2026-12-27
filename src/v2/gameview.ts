@@ -14,7 +14,7 @@ type Mode = 'off' | 'on' | 'guide';
 /** Shared plumbing for close-up table games. */
 export abstract class GameView {
   abstract id: string;
-  chip = 25;
+  chip = 1000;
   mode: Mode;
   labels = new Map<string, { pos: THREE.Vector3; html: string; cls: string }>();
   private labelEls = new Map<string, HTMLElement>();
@@ -40,7 +40,7 @@ export abstract class GameView {
     cv.addEventListener('contextmenu', (e) => e.preventDefault());
     page.coachMode.querySelectorAll<HTMLButtonElement>('button').forEach((b) => b.addEventListener('click', () => this.setMode(b.dataset.m as Mode)));
   }
-  protected init(chips = [1, 5, 25, 100, 500, 1000]) {
+  protected init(chips = [100, 500, 1000, 5000, 25000, 100000]) {
     this.mode = this.bank.coachOn(this.id) ? (this.bank.tutorialDone(this.id) ? 'on' : 'guide') : 'off';
     this.syncModeButtons();
     chipPicker(this.page.chips, chips, this.chip, (v) => { this.chip = v; audio.chip(1); });

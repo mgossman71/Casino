@@ -1,7 +1,7 @@
 import { api, Me } from '../net/api';
 
-export const STARTING_BANKROLL = 10_000;
-export const MARKER_BELOW = 500;
+export const STARTING_BANKROLL = 1_000_000;
+export const MARKER_BELOW = 50_000;
 type Listener = (b: Bankroll) => void;
 interface Op { op: 'bet' | 'pay' | 'marker'; game?: string; amount?: number; kind?: string; note?: string }
 

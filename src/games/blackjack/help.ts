@@ -12,13 +12,13 @@ export const RULES_HTML = `
 </ol>
 <h4>Payouts</h4>
 <table class="pay"><tr><td>Blackjack (Ace + 10-value card as your first two cards)</td><td>3 to 2</td></tr><tr><td>Win</td><td>1 to 1</td></tr><tr><td>Insurance</td><td>2 to 1</td></tr><tr><td>Push (tie)</td><td>Bet returned</td></tr><tr><td>Surrender</td><td>Half the bet returned</td></tr></table>
-<h4>Table rules</h4><p>6 decks · Dealer stands on soft 17 · Double on any two cards · Double after split allowed · Split up to 4 hands · Split Aces get one card each · Late surrender · Limits $10–$5,000.</p>
+<h4>Table rules</h4><p>6 decks · Dealer stands on soft 17 · Double on any two cards · Double after split allowed · Split up to 4 hands · Split Aces get one card each · Late surrender · Limits $1,000–$500,000.</p>
 <h4>House edge</h4><p>About <b>0.5%</b> if you follow basic strategy, which the coach teaches you. Playing by gut feel usually costs 2–4%.</p>`;
 
 export const TUTORIAL: TutorialStep[] = [
   { text: '<b>Welcome to Blackjack!</b> Your goal is to finish with a total closer to 21 than the dealer, without going over 21. You play only against the dealer.' },
   { text: 'Cards 2–10 count face value, picture cards count 10, and an Ace counts 1 or 11. An Ace plus a 10-value card is a <b>Blackjack</b> and pays 3 to 2.' },
-  { text: 'First, place a bet. Click the <b>$25 chip</b> (left-click adds a chip, right-click removes one). The minimum bet is $10.', highlight: '.chip-btn.c25', waitFor: 'bet' },
+  { text: 'First, place a bet. Click the <b>$1K chip</b> (left-click adds a chip, right-click removes one). The minimum bet is $1,000.', highlight: '.chip-btn.c1000', waitFor: 'bet' },
   { text: 'Your chips are in the betting circle. Now press <b>Deal</b>.', highlight: '#bj-deal', waitFor: 'deal' },
   { text: 'You see both of your cards. The dealer shows one card and keeps one face down. The <b>dealer\'s upcard</b> is the key to every decision. The coach panel on the right shows the best move and why.' },
   { text: 'Play your hand with the action buttons. If you pick a move that basic strategy disagrees with, the coach warns you first. Finish the hand to continue.', highlight: '#bj-actions', waitFor: 'roundEnd' },
@@ -35,7 +35,7 @@ export const SPANISH_RULES_HTML = `
 export const SPANISH_TUTORIAL: TutorialStep[] = [
   { text: '<b>Welcome to Spanish 21!</b> It plays like blackjack, but all the 10s are removed from the deck, and you get great bonus rules in exchange.' },
   { text: 'Big perks: your 21 <b>always wins</b>, 5-card 21s pay a bonus, and you can double on any number of cards.' },
-  { text: 'Click the <b>$25 chip</b> to place a bet.', highlight: '.chip-btn.c25', waitFor: 'bet' },
+  { text: 'Click the <b>$1K chip</b> to place a bet.', highlight: '.chip-btn.c1000', waitFor: 'bet' },
   { text: 'Press <b>Deal</b>.', highlight: '#bj-deal', waitFor: 'deal' },
   { text: 'Play your hand. The coach uses Spanish 21 strategy, which is a little different from regular blackjack.', highlight: '#bj-actions', waitFor: 'roundEnd' },
   { text: 'Great! Open <b>Rules & Payouts</b> any time to review the bonuses.' },

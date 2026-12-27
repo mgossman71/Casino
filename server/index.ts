@@ -14,7 +14,7 @@ import { PokerRoom } from './games/poker';
 import { LiveRouletteRoom, LiveBaccaratRoom, LiveCrapsRoom, LiveBlackjackRoom, RoundRoom } from './games/shared';
 
 const PORT = Number(process.env.PORT ?? 8080);
-const STARTING = 10_000;
+const STARTING = 1_000_000;
 const INVITE_DAYS = Number(process.env.INVITE_DAYS ?? 7);
 const DEFAULT_INVITES = Number(process.env.DEFAULT_INVITES ?? 3);
 const COOKIE = 'gf_session';
@@ -226,7 +226,7 @@ app.delete('/api/invites/:code', async (req, reply) => {
 });
 
 // ---------- bankroll ----------
-const MAX_OP = 10_000_000;
+const MAX_OP = 100_000_000;
 /** Largest total return a single bet can earn in each single-player game (stake included), with a little headroom. */
 function payCap(game: string) {
   if (game.startsWith('keno')) return 25_001;
@@ -235,7 +235,7 @@ function payCap(game: string) {
   return 1_001; // table games: largest bonus pays are 1000:1
 }
 /** Markers (free credit) only when nearly broke. */
-const MARKER_BELOW = 500;
+const MARKER_BELOW = 50_000;
 interface Op { op: 'bet' | 'pay' | 'marker'; game?: string; amount?: number; kind?: string; note?: string }
 app.post('/api/bank/ops', async (req, reply) => {
   const u = requireUser(req, reply); if (!u) return;
@@ -335,7 +335,7 @@ app.get('/healthz', async () => ({ ok: true }));
 
 refundStrandedChips((m) => app.log.warn(m));
 registerRealtime(app, currentUser);
-for (const [i, st] of [5, 10, 25].entries()) addRoom(new PokerRoom(`poker-${st}`, `Hold'em $${st / 2}/$${st}${i ? ` (Table ${i + 1})` : ''}`, st / 2, st));
+for (const [i, st] of [500, 1000, 2500].entries()) addRoom(new PokerRoom(`poker-${st}`, `Hold'em $${(st / 2).toLocaleString()}/$${st.toLocaleString()}${i ? ` (Table ${i + 1})` : ''}`, st / 2, st));
 addRoom(new LiveRouletteRoom('live-roulette', 'eu'));
 addRoom(new LiveBaccaratRoom('live-baccarat'));
 addRoom(new LiveCrapsRoom('live-craps'));

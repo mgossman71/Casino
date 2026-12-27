@@ -22,7 +22,7 @@ export class UltimateTexas extends Shell {
   tutorial = basicTutorial("<b>Ultimate Texas Hold'em</b> is Hold'em poker against the dealer. You get one chance to bet per hand, and betting early pays more.", 'Put a chip on <b>ANTE</b>. The <b>BLIND</b> automatically matches it.', 'Press <b>Deal</b>. At each stage the coach will tell you whether to bet or check, and why.', 'Great! The big idea: bet 4× before the flop with strong hands like any Ace or a pair of 3s or better.');
   constructor(ctx: Ctx, at: THREE.Vector3, rotY = 0) {
     super(ctx, at, rotY);
-    this.limits = { min: 5, max: 1000 };
+    this.limits = { min: 500, max: 100_000 };
     this.spots = [
       { id: 'trips', x: 0, z: 0.66, w: 0.12, h: 0.12, shape: 'circle', label: 'TRIPS', explain: '<b>Trips</b>: a side bet on your final hand, paid for three of a kind or better even if the dealer wins. House edge ≈3.5%.' },
       { id: 'ante', x: -0.08, z: 0.83, w: 0.12, h: 0.12, shape: 'circle', label: 'ANTE', explain: '<b>Ante</b>: pays 1:1 if you win. Pushes if the dealer has less than a pair.' },
@@ -30,7 +30,7 @@ export class UltimateTexas extends Shell {
       { id: 'play', x: 0, z: 1.0, w: 0.16, h: 0.1, label: 'PLAY', explain: '<b>Play</b>: your one bet this hand: 4× or 3× before the flop, 2× after the flop, or 1× on the river. Pays 1:1.' },
     ];
     this.group.userData.cardZones = [{ name: 'Dealer', test: (_x: number, z: number) => z < 0.35 }, { name: 'Board', test: (_x: number, z: number) => z < 0.53 }, { name: 'You', test: () => true }];
-    buildHalfRound(this, { color: '#0d5a34', title: "ULTIMATE TEXAS HOLD'EM", sub: 'Dealer must have pair or better to open', sign: "ULTIMATE HOLD'EM", signSub: '$5 – $1,000' });
+    buildHalfRound(this, { color: '#0d5a34', title: "ULTIMATE TEXAS HOLD'EM", sub: 'Dealer must have pair or better to open', sign: "ULTIMATE HOLD'EM", signSub: '$500 – $100,000' });
   }
   seat() { return hrSeat(); }
   protected canBet(id: string) { return id === 'play' ? 'The Play bet is made during the hand.' : id === 'blind' ? 'The Blind automatically matches your Ante.' : null; }

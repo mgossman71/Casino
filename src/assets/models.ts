@@ -45,7 +45,7 @@ export function revealCard(mesh: THREE.Mesh, card: Card) {
 
 // ---------- Chips ----------
 export const CHIP_R = V2R, CHIP_H = V2T;
-export const DENOMS = [5000, 1000, 500, 100, 25, 5, 1];
+export const DENOMS = [500000, 100000, 25000, 10000, 5000, 1000, 500, 100, 25, 5, 1];
 export function makeChip(v: number): THREE.Mesh { const m = v2Chip(DENOMS.includes(v) ? v : 1); m.rotation.y = (Math.random() - 0.5) * 0.5; return m; }
 export function breakdown(amount: number): number[] {
   const out: number[] = [];

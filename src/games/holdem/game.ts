@@ -32,11 +32,11 @@ export class HoldemRoom extends Shell {
     { text: 'Press <b>Sit down</b> to buy in. When it\'s your turn, you have 30 seconds to Fold, Check/Call, or Bet/Raise.' },
     { text: 'The coach shows your <b>equity</b> (your chance of winning against the remaining players) and the <b>pot odds</b> (how much equity you need to call). Call when equity beats pot odds; bet or raise with strong hands.' },
   ];
-  constructor(ctx: Ctx, at: THREE.Vector3, rotY = 0, stakes = 10, n = 1) {
+  constructor(ctx: Ctx, at: THREE.Vector3, rotY = 0, stakes = 1000, n = 1) {
     super(ctx, at, rotY);
     this.roomId = `poker-${stakes}`;
-    this.name = `Live Hold'em $${stakes / 2}/$${stakes}${n > 1 ? ` (Table ${n})` : ''}`;
-    buildOval(this, { L: 2.6, W: 1.3, color: '#123d72', sign: "LIVE TEXAS HOLD'EM", signSub: `$${stakes / 2}/$${stakes} Limit · Real players`, stools: [], dealer: true,
+    this.name = `Live Hold'em ${fmt(stakes / 2)}/${fmt(stakes)}${n > 1 ? ` (Table ${n})` : ''}`;
+    buildOval(this, { L: 2.6, W: 1.3, color: '#123d72', sign: "LIVE TEXAS HOLD'EM", signSub: `${fmt(stakes / 2)}/${fmt(stakes)} Limit · Real players`, stools: [], dealer: true,
       draw: (c, px) => { const [x, y] = px(0, -0.05); c.fillStyle = '#f1e4b8'; c.font = 'bold 60px Georgia'; c.textAlign = 'center'; c.globalAlpha = 0.6; c.fillText('GRAND FELT POKER ROOM', x, y - 200); c.globalAlpha = 1; } });
     this.trayPos.set(0, this.top, -0.5);
     this.group.userData.cardZones = [{ name: 'Board', test: (x: number, z: number) => Math.abs(z + 0.05) < 0.12 && Math.abs(x) < 0.35 }, { name: 'You', test: (x: number, z: number) => z > 0.3 && Math.abs(x) < 0.3 }, { name: 'Opponents', test: () => true }];

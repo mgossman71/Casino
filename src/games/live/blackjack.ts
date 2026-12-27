@@ -28,9 +28,9 @@ export class LiveBlackjack extends Shell {
   ];
   constructor(ctx: Ctx, at: THREE.Vector3, rotY = 0) {
     super(ctx, at, rotY);
-    this.limits = { min: 10, max: 5000 };
+    this.limits = { min: 1_000, max: 500_000 };
     this.spots = [0, 1, 2, 3, 4, 5, 6].map((i) => ({ id: `seat${i}`, x: Math.cos(seatAngle(i)) * 1.0, z: Math.sin(seatAngle(i)) * 1.0, w: 0.15, h: 0.15, explain: '<b>Betting circle</b>: your main bet. A win pays 1:1, blackjack pays 3:2.' }));
-    buildHalfRound(this, { color: '#0d5a34', title: '', sign: 'LIVE BLACKJACK', signSub: '$10 – $5,000 · Real players', decoSeats: false });
+    buildHalfRound(this, { color: '#0d5a34', title: '', sign: 'LIVE BLACKJACK', signSub: '$1,000 – $500,000 · Real players', decoSeats: false });
     // replace the generic felt with the printed blackjack layout
     this.group.children.filter((c) => c.type === 'Group' && c !== this.dealer?.group).slice(0, 1).forEach((g) => this.group.remove(g));
     this.group.add(halfRoundTable(blackjackLayout('#0d5a34'), R));

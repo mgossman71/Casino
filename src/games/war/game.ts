@@ -3,7 +3,7 @@ import { Shell, Ctx, basicTutorial } from '../shell';
 import { buildHalfRound, hrSeat, card } from '../common/halfround';
 import { Shoe, Card, cardName } from '../../cards/deck';
 import { settleWar, settleWarRound } from './rules';
-import { toast } from '../../ui/hud';
+import { toast, fmt } from '../../ui/hud';
 
 export class CasinoWar extends Shell {
   id = 'war'; name = 'Casino War';
@@ -20,7 +20,7 @@ export class CasinoWar extends Shell {
       { id: 'ante', x: 0, z: 0.84, w: 0.13, h: 0.13, shape: 'circle', label: 'ANTE', explain: '<b>Ante</b>: your main bet. A higher card pays 1:1.' },
       { id: 'war', x: 0, z: 1.01, w: 0.15, h: 0.1, label: 'WAR', explain: '<b>War</b>: on a tie, going to war puts a bet equal to your Ante here.' },
     ];
-    buildHalfRound(this, { color: '#123d72', title: 'CASINO WAR', sub: 'Tie pays 10 to 1', sign: 'CASINO WAR', signSub: '$5 – $5,000' });
+    buildHalfRound(this, { color: '#123d72', title: 'CASINO WAR', sub: 'Tie pays 10 to 1', sign: 'CASINO WAR', signSub: '$500 – $500,000' });
   }
   seat() { return hrSeat(); }
   protected canBet(id: string) { return id === 'war' ? 'The War bet is only made after a tie.' : null; }
@@ -33,7 +33,7 @@ export class CasinoWar extends Shell {
     if (this.bettingOpen) this.coach.hint('Place your bet', 'Bet the <b>Ante</b>. Skip the Tie bet: it has a huge house edge.');
   }
   private async round() {
-    if (!this.bets.ante || this.bets.ante < this.limits.min) return toast('Place an Ante of at least $5.');
+    if (!this.bets.ante || this.bets.ante < this.limits.min) return toast(`Place an Ante of at least ${fmt(this.limits.min)}.`);
     if (!this.commit()) return;
     this.bettingOpen = false; this.busy = true; this.showChips(false); this.setButtons([]); this.coach.clearHint();
     await this.clearCards();

@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { canvas, canvasTex } from './assets';
 
 export const CHIP_R = 0.027, CHIP_T = 0.0046;
-export const DENOMS = [5000, 1000, 500, 100, 25, 5, 1];
+export const DENOMS = [500000, 100000, 25000, 10000, 5000, 1000, 500, 100, 25, 5, 1];
 const COL: Record<number, { base: string; insert: string; ink: string; label: string }> = {
   1: { base: '#f1ede4', insert: '#1f4fa8', ink: '#1f4fa8', label: '1' },
   5: { base: '#b5121b', insert: '#f1ede4', ink: '#ffffff', label: '5' },
@@ -11,6 +11,10 @@ const COL: Record<number, { base: string; insert: string; ink: string; label: st
   500: { base: '#5d2a8a', insert: '#f3d270', ink: '#f3d270', label: '500' },
   1000: { base: '#e3a816', insert: '#141414', ink: '#141414', label: '1K' },
   5000: { base: '#8c3d12', insert: '#f1ede4', ink: '#ffffff', label: '5K' },
+  10000: { base: '#1d6f8c', insert: '#f1ede4', ink: '#ffffff', label: '10K' },
+  25000: { base: '#2f7d3a', insert: '#f3d270', ink: '#f3d270', label: '25K' },
+  100000: { base: '#a01848', insert: '#f3d270', ink: '#f3d270', label: '100K' },
+  500000: { base: '#e9e4d6', insert: '#a01848', ink: '#a01848', label: '500K' },
 };
 const faceCache = new Map<number, THREE.Texture>(), edgeCache = new Map<number, THREE.Texture>();
 function face(v: number) {

@@ -57,15 +57,15 @@ Every game has a coach with three settings: **Off**, **Hints** and **Guided**.
 
 ## Accounts, money and invites
 
-- **Invite-only sign-up.** Members open an invite link (`/?invite=CODE`), choose a username and password, and start with $10,000 in play money.
+- **Invite-only sign-up.** Members open an invite link (`/?invite=CODE`), choose a username and password, and start with $1,000,000 in play money, the same scale as big social casinos (table limits and chips are sized to match).
 - **Invites.** Members create invite links up to their allowance (3 by default). Admins have unlimited invites and set each member's allowance.
 - **Admin panel.** Admins can add users, reset passwords (there's no email), adjust bankrolls, promote or demote admins, and disable accounts. There must always be at least one active admin.
 - **Bankroll and settings** are stored on the server, so they follow members to any device.
-- **Cashier.** Members can take a free $10,000 marker (casino credit) if they run low.
-- **Daily bonus.** The first visit each day pays a login bonus that grows with your streak: $1,000 on day 1 up to $5,000 on day 7, then the cycle repeats. Missing a day starts the streak over. The day changes at midnight on the server's clock.
-- **Daily spin.** One free wheel spin a day (the 🎁 button by your bankroll), paying $500 to $25,000. The server picks the result.
-- **Free refill.** When your bankroll plus table chips drops under $100, you can take a free top-up to $2,000, once every 4 hours.
-- **Leaderboard.** Ranks members by lifetime result (bankroll minus the starting $10,000 minus markers).
+- **Cashier.** Members can take a free $1,000,000 marker (casino credit) when their bankroll is under $50,000.
+- **Daily bonus.** The first visit each day pays a login bonus that grows with your streak: $100,000 on day 1 up to $1,000,000 on day 7, then the cycle repeats. Missing a day starts the streak over. The day changes at midnight on the server's clock.
+- **Daily spin.** One free wheel spin a day (the 🎁 button by your bankroll), paying $50,000 to $2,000,000. The server picks the result.
+- **Free refill.** When your bankroll plus table chips drops under $10,000, you can take a free top-up to $250,000, once every 4 hours.
+- **Leaderboard.** Ranks members by lifetime result (bankroll minus the starting $1,000,000 minus markers).
 - **Chips at the poker table** are saved in the database and returned to the member's bankroll if the server stops or crashes.
 
 All money is play money. There is no real-money gambling.
@@ -159,7 +159,7 @@ Cards, chips, table layouts and the roulette wheel are generated at high resolut
 
 ## Fair play
 
-Single-player games run in the browser, so the server checks every result it is sent: a game can only pay out what its bets could really win (each game's top payout, counted over the last 24 hours), bankroll updates are rate-limited, and a free marker is only issued when a bankroll is below $500. Multiplayer tables (poker and the live tables) are dealt entirely by the server. This stops anyone from simply crediting themselves, but a determined player who edits the game in their browser could still influence single-player results, so treat the leaderboard as friendly competition.
+Single-player games run in the browser, so the server checks every result it is sent: a game can only pay out what its bets could really win (each game's top payout, counted over the last 24 hours), bankroll updates are rate-limited, and a free marker is only issued when a bankroll is below $50,000. Multiplayer tables (poker and the live tables) are dealt entirely by the server. This stops anyone from simply crediting themselves, but a determined player who edits the game in their browser could still influence single-player results, so treat the leaderboard as friendly competition.
 
 ## Performance
 

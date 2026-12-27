@@ -7,10 +7,10 @@ import { audio } from '../../core/audio';
 import { tween } from '../../core/tween';
 import { toast, fmt } from '../../ui/hud';
 
-const BETS = [1, 2, 5, 10, 25];
+const BETS = [100, 250, 500, 1000, 2500];
 export class Keno extends Machine {
   id = 'keno'; name = 'Video Keno';
-  picks = new Set<number>(); drawn: number[] = []; bet = 1; lastWin = 0; drawing = false;
+  picks = new Set<number>(); drawn: number[] = []; bet = 100; lastWin = 0; drawing = false;
   onDraw?: (drawn: number[]) => void;
   rulesHtml = `<h4>How to play</h4><ol><li>Pick 1 to 10 numbers ("spots") from 1–80 by clicking them on the screen, or press <b>Quick Pick</b>.</li><li>Choose your bet and press <b>Play</b>. The machine draws 20 numbers.</li><li>You're paid by how many of your spots were drawn ("catches"), using the pay table for the number of spots you picked.</li></ol>
   <h4>Pay table ("for 1" includes your bet)</h4><table class="pay"><tr><th>Spots</th><th>Catches → pays</th><th>Return</th></tr>${Object.entries(KENO_PAY).map(([s, t]) => `<tr><td>${s}</td><td>${Object.entries(t).map(([h, p]) => `${h}→${p}`).join(', ')}</td><td>${(kenoRTP(+s) * 100).toFixed(1)}%</td></tr>`).join('')}</table>

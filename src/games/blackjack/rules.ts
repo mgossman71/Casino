@@ -1,7 +1,7 @@
 import { Card, Shoe } from '../../cards/deck';
 
 /** House rules: 6 decks, dealer stands soft 17, BJ pays 3:2, DAS, split to 4, late surrender, insurance 2:1. */
-export const RULES = { decks: 6, dealerHitsSoft17: false, bjPays: 1.5, maxHands: 4, surrender: true, minBet: 10, maxBet: 5000 };
+export const RULES = { decks: 6, dealerHitsSoft17: false, bjPays: 1.5, maxHands: 4, surrender: true, minBet: 1000, maxBet: 500_000 };
 
 export function cardValue(c: Card): number {
   if (c.rank === 'A') return 11;
