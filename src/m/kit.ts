@@ -60,7 +60,6 @@ export class MTable {
     this.betEl = this.root.querySelector('.mt-bet')!; this.tray = this.root.querySelector('.mt-tray')!; this.actionsEl = this.root.querySelector('.mt-actions')!;
     this.root.querySelector('.mt-back')!.addEventListener('click', opts.onBack);
     this.root.querySelector('.mt-info')?.addEventListener('click', () => opts.onRules?.());
-    this.hintEl.addEventListener('click', () => this.hintEl.classList.toggle('open'));
     this.setChips(opts.chips);
   }
   setChips(values: number[]) {

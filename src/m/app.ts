@@ -29,6 +29,9 @@ for (const [n, c] of [['apple-mobile-web-app-capable', 'yes'], ['mobile-web-app-
   const m = el('meta', '', '', document.head); m.setAttribute('name', n); m.setAttribute('content', c);
 }
 const man = el('link', '', '', document.head) as HTMLLinkElement; man.rel = 'manifest'; man.href = '/manifest.webmanifest';
+// portrait only: lock where the browser allows it (installed Android app), otherwise show a "rotate back" screen
+el('div', 'm-rotate', '<i>📱</i><b>Please turn your phone upright</b><span>House of Gold is designed for portrait mode.</span>', document.body);
+try { void (screen.orientation as unknown as { lock?: (o: string) => Promise<void> }).lock?.('portrait')?.catch(() => {}); } catch { /* not supported */ }
 
 /** Games with a mobile table. The rest show "Desktop only" for now. */
 const MOBILE: Record<string, (ctx: GameCtx) => MGame> = {

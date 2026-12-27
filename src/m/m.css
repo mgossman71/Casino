@@ -51,8 +51,8 @@ body.m-playing .m-tabs { display: none; }
 .mt-info { font-family: Cinzel; font-size: 18px; font-weight: 700; justify-self: end; }
 .mt-title { text-align: center; line-height: 1.1; } .mt-title b { font-family: Cinzel; font-size: 17px; color: var(--gold-2); display: block; } .mt-title small { font-size: 12px; color: #cfe8d6; }
 .mt-felt { position: relative; flex: 1; min-height: 0; overflow: hidden; }
-.mt-hint { margin: 0 calc(var(--sar) + 10px) 6px calc(var(--sal) + 10px); padding: 7px 12px; border-radius: 10px; background: rgba(10,6,2,.78); border: 1px solid var(--line); font-size: 14px; line-height: 1.3; max-height: 2.9em; overflow: hidden; transition: max-height .25s; }
-.mt-hint.open { max-height: 12em; } .mt-hint.empty { visibility: hidden; }
+.mt-hint { margin: 0 calc(var(--sar) + 10px) 6px calc(var(--sal) + 10px); padding: 7px 12px; border-radius: 10px; background: rgba(10,6,2,.78); border: 1px solid var(--line); font-size: 14px; line-height: 1.3; }
+.mt-hint.empty { visibility: hidden; }
 .mt-hint b { color: var(--gold-2); margin-right: 6px; } .mt-hint span { color: #e9dcc0; }
 .mt-bottom { padding: 6px calc(var(--sar) + 10px) calc(var(--sab) + 10px) calc(var(--sal) + 10px); background: linear-gradient(rgba(0,0,0,0), rgba(0,0,0,.6) 25%, rgba(0,0,0,.8)); }
 .mt-bet { text-align: center; font-size: 15px; color: #e8d3a0; min-height: 20px; margin-bottom: 4px; } .mt-bet b { font-family: Cinzel; color: var(--gold-2); } .mt-bet .pos { color: #9ff0b0; } .mt-bet .neg { color: #ff9f9f; }
@@ -134,10 +134,6 @@ body.m .btn2.gold { background: linear-gradient(#fff0b8, #e8c779 45%, #b88a36); 
 body.m .modal { width: 94vw !important; max-height: 84vh; padding: 16px; font-family: 'EB Garamond'; }
 body.m .modal .row { flex-wrap: wrap; } body.m .modal-body { overflow-x: auto; }
 body.m .toast2, body.m .toast { top: calc(var(--sat) + 64px); }
-@media (orientation: landscape) and (max-height: 500px) {
-  .mt-felt.bj { --cw: clamp(40px, 9vh, 70px); } .mt-hint { display: none; } .bj-circle { width: 90px; height: 90px; } .mt-felt.bj .player { margin-bottom: 96px; }
-  .mt-bottom { display: grid; grid-template-columns: auto 1fr; gap: 8px; align-items: center; } .mt-bet { grid-column: 1 / -1; margin: 0; } .mt-tray { padding: 0; }
-}
 @media (prefers-reduced-motion: reduce) { .mcard.deal, .mresult { animation: none; } .mc-in { transition: none; } }
 
 /* bet chips on spots */
@@ -220,7 +216,7 @@ body.m .toast2, body.m .toast { top: calc(var(--sat) + 64px); }
 .cr-puck.on { background: #fff; color: #141414; border-color: #141414; }
 .cr-msg b { color: var(--gold-2); font-family: Cinzel; }
 .cr-dice { display: flex; gap: 18px; justify-content: center; }
-.cr-die { width: clamp(54px, 17vw, 84px); aspect-ratio: 1; border-radius: 16%; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); padding: 12%; gap: 6%; background: linear-gradient(135deg, #ff4b55, #8a0812); box-shadow: 0 8px 16px #000b, inset 0 2px 0 #fff6; }
+.cr-die { width: clamp(54px, 17vw, 84px); aspect-ratio: 1; border-radius: 16%; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); padding: clamp(8px, 2.6vw, 13px); gap: clamp(3px, 1vw, 6px); background: linear-gradient(135deg, #ff4b55, #8a0812); box-shadow: 0 8px 16px #000b, inset 0 2px 0 #fff6; }
 .cr-die i { border-radius: 50%; } .cr-die i.on { background: #fff; box-shadow: inset 0 -1px 2px #0005; }
 .cr-dice.rolling .cr-die { animation: crroll .14s infinite; } .cr-dice.rolling .cr-die + .cr-die { animation-direction: reverse; }
 @keyframes crroll { 50% { transform: rotate(25deg) translateY(-8px) scale(1.05); } }
@@ -234,4 +230,12 @@ body.m .toast2, body.m .toast { top: calc(var(--sat) + 64px); }
 .cr-s.bet { box-shadow: 0 0 0 2px #ffe08a; }
 .cr-more h4 { margin: 12px 0 6px; } .cr-mgrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
 .cr-mgrid .cr-s { background: #0b3a22; } .cr-note { font-size: 13px; color: var(--muted); }
-@media (orientation: landscape) and (max-height: 500px) { .rl-wheelbox { width: 24vh; } .sl-machine { width: min(60vw, 420px, 55vh); } }
+
+/* phones held sideways: ask to rotate back (iPhone Safari can't lock orientation) */
+.m-rotate { display: none; }
+@media (orientation: landscape) and (max-height: 540px) {
+  .m-rotate { display: flex; position: fixed; inset: 0; z-index: 200; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; padding: 20px; background: radial-gradient(ellipse at 50% 40%, #3a2410, #0c0704 75%); }
+  .m-rotate i { font-style: normal; font-size: 64px; animation: mrot 1.8s ease-in-out infinite; }
+  .m-rotate b { font-family: Cinzel; font-size: 22px; color: var(--gold-2); } .m-rotate span { color: var(--muted); font-size: 16px; }
+}
+@keyframes mrot { 0%, 30% { transform: rotate(-90deg); } 60%, 100% { transform: rotate(0deg); } }

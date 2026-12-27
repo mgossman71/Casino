@@ -170,6 +170,7 @@ Phones and tablets get a separate **mobile app** at the same address, picked aut
 - Portrait layout with a bottom tab bar (Games · Bonus · Ranks · Cashier · More), thumb-sized buttons, a chip tray, coach hints and haptic feedback.
 - A light download (about 120 kB of code, no 3D engine), so it opens fast and stays well within iPhone memory limits.
 - Add it to your home screen (Share → Add to Home Screen) to play full-screen like an app.
+- Portrait only on phones: turning a phone sideways shows a "please turn your phone upright" screen (iPhone Safari doesn't let web pages lock the orientation; installed Android web apps are locked to portrait). Tablets keep both orientations.
 - **Games on mobile:** Blackjack, Spanish 21, European and American Roulette, all four slot machines, Jacks or Better, Deuces Wild, Double Bonus, Baccarat, Mini Baccarat and Craps. Each has its own phone layout: a vertical roulette board under a spinning wheel, reels that stop one by one with winning lines drawn, five big cards to tap and hold with the best-hold coach, Player / Tie / Banker spots with a bead road, and craps with the main bets up front and the rest in a "More bets" sheet. The rest of the games show "Desktop only · coming soon" and are being added.
 - Tap a betting spot to add the selected chip; press and hold to take a chip off.
 - Switch versions any time: **More → Switch to the desktop version** on mobile, or **📱 Mobile version** above the desktop game list.

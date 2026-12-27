@@ -3,7 +3,7 @@
   "short_name": "House of Gold",
   "start_url": "/",
   "display": "standalone",
-  "orientation": "any",
+  "orientation": "portrait",
   "background_color": "#140b05",
   "theme_color": "#140b05",
   "icons": []
