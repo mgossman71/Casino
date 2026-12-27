@@ -19,7 +19,10 @@ export class FloorMap {
   private labelEls = new Map<string, HTMLElement>();
   private labelsHost: HTMLElement;
   private ring: THREE.Mesh;
-  constructor(host: HTMLElement, private onPick: (id: string) => void) {
+  /** The map's own container: kept alive between visits and moved in/out of the page. */
+  readonly host: HTMLElement;
+  constructor(private onPick: (id: string) => void) {
+    const host = (this.host = document.createElement('div')); host.className = 'floorhost';
     this.stage = new Stage(host);
     const st = this.stage;
     st.renderer.domElement.style.position = 'absolute'; st.renderer.domElement.style.inset = '0';
@@ -46,7 +49,13 @@ export class FloorMap {
     cv.addEventListener('pointermove', (e) => this.hover(e));
     cv.addEventListener('pointerup', (e) => { if (!st.isTap(e)) return; const s = this.pick(e); if (s) { if (e.pointerType === 'touch' && this.hovered !== s) { this.setHover(s); return; } this.onPick(s.id); } });
   }
-  dispose() { this.stage.renderer.setAnimationLoop(null); this.stage.renderer.dispose(); }
+  /** Put the map on the page and start drawing. */
+  show(parent: HTMLElement, onPick: (id: string) => void) { this.onPick = onPick; parent.appendChild(this.host); this.stage.resize(); this.stage.resume(); }
+  /** Take it off the page and stop drawing; everything stays built for next time. */
+  hide() { this.stage.pause(); this.setHover(null); this.host.remove(); }
+  /** Compile shaders ahead of time so the first frame after show() is immediate. */
+  warm() { try { this.stage.renderer.compile(this.stage.scene, this.stage.camera); } catch { /* best effort */ } }
+  dispose() { this.stage.renderer.setAnimationLoop(null); this.stage.renderer.dispose(); this.host.remove(); }
 
   private pick(e: PointerEvent): Spot | null {
     const r = this.stage.renderer.domElement.getBoundingClientRect();

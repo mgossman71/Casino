@@ -78,6 +78,14 @@ let legacy: ReturnType<typeof mountLegacy> | null = null;
 let strip: CardStrip | null = null;
 let entrance: Entrance | null = null;
 let floor: FloorMap | null = null;
+/** The floor map is built once and reused; it's also built in the background before it's first needed. */
+let floorCache: FloorMap | null = null;
+function getFloor() { return (floorCache ??= new FloorMap((g) => go(g))); }
+function prewarmFloor() {
+  if (floorCache) return;
+  const idle = (window as unknown as { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => void }).requestIdleCallback ?? ((f: () => void) => setTimeout(f, 1500));
+  idle(() => { if (!floorCache) { getFloor().warm(); } }, { timeout: 4000 });
+}
 let currentHash = location.hash;
 let leavingForRoute = false;
 addEventListener('pointerdown', () => audio.start(), { once: true });
@@ -126,7 +134,7 @@ function viewSwitch(active: 'floor' | 'tiles') {
   const bar = el('div', 'viewswitch', `<div class="seg"><button data-v="floor" class="${active === 'floor' ? 'on' : ''}">▦ Floor map</button><button data-v="tiles" class="${active === 'tiles' ? 'on' : ''}">☷ Game list</button></div><label class="gfx">Graphics <select><option value="auto">Auto</option><option value="high">High</option><option value="low">Low (saves CPU)</option></select></label><button class="btn2 small-out">⟵ Palace entrance</button>`, main);
   const sel = bar.querySelector('.gfx select') as HTMLSelectElement;
   sel.value = localStorage.getItem('gf.quality') ?? 'auto';
-  sel.addEventListener('change', () => { if (sel.value === 'auto') localStorage.removeItem('gf.quality'); else localStorage.setItem('gf.quality', sel.value); route(); });
+  sel.addEventListener('change', () => { if (sel.value === 'auto') localStorage.removeItem('gf.quality'); else localStorage.setItem('gf.quality', sel.value); floorCache?.dispose(); floorCache = null; route(); });
   bar.querySelectorAll<HTMLButtonElement>('[data-v]').forEach((b) => b.addEventListener('click', () => { localStorage.setItem('gf.view', b.dataset.v!); go(b.dataset.v!); }));
   bar.querySelector('.small-out')!.addEventListener('click', () => go('entrance'));
 }
@@ -136,7 +144,7 @@ function teardown() {
   legacy?.dispose(); legacy = null;
   if (stage) { stage.renderer.setAnimationLoop(null); stage.renderer.dispose(); stage = null; }
   entrance?.dispose(); entrance = null;
-  floor?.dispose(); floor = null;
+  floor?.hide(); floor = null;
   document.body.classList.remove('entrance-mode');
   main.innerHTML = '';
 }
@@ -158,18 +166,19 @@ async function route() {
     document.body.classList.add('entrance-mode');
     const host = el('div', 'entrance-host', '', main);
     entrance = new Entrance(host, () => go(lobbyView()));
+    if (lobbyView() === 'floor') setTimeout(prewarmFloor, 2500); // build the map while the fountains play
     return;
   }
   if (location.hash === '#/floor') {
     bg.className = 'lobby'; viewSwitch('floor');
-    const host = el('div', 'floorhost', '', main);
-    floor = new FloorMap(host, (g) => go(g));
+    floor = getFloor(); floor.show(main, (g) => go(g));
     if (import.meta.env.DEV || localStorage.getItem('gf.debug') === '1') (window as unknown as Record<string, unknown>).__floor = floor;
     return;
   }
   if (!id || (!NATIVE.includes(id) && !LEGACY[id])) {
     bg.className = 'lobby'; viewSwitch('tiles');
     lobby(main, (g) => go(g), () => hud.onlineList());
+    prewarmFloor();
     return;
   }
   bg.className = '';

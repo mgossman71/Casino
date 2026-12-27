@@ -3,7 +3,7 @@ import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
-import { Governor, Tier, dprFor, startTier } from './perf';
+import { Governor, Tier, dprFor, startTier, keepAwake } from './perf';
 import { updateTweens, tween } from '../core/tween';
 
 /**
@@ -131,7 +131,7 @@ export class Stage {
 
     new ResizeObserver(() => this.resize()).observe(host);
     this.resize();
-    this.renderer.setAnimationLoop((t) => {
+    this.loop = (t: number) => {
       // draw only as often as needed: up to 60 fps while something moves, a low rate when idle
       const dt = this.governor.shouldRender(t);
       if (!dt) return;
@@ -140,8 +140,13 @@ export class Stage {
       this.updateCamera();
       this.composer.render();
       if (this.staticShadows) this.renderer.shadowMap.needsUpdate = false;
-    });
+    };
+    this.renderer.setAnimationLoop(this.loop);
   }
+  private loop: (t: number) => void;
+  /** Stop drawing (view hidden but kept in memory). */
+  pause() { this.renderer.setAnimationLoop(null); }
+  resume() { this.renderer.shadowMap.needsUpdate = true; keepAwake(300); this.renderer.setAnimationLoop(this.loop); }
   governor!: Governor;
   private key?: THREE.SpotLight;
   /** Scenes that never move (the floor map) can draw shadows once instead of every frame. */
