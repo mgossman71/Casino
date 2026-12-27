@@ -40,8 +40,8 @@ export class RouletteView extends GameView {
     const upd = () => (page.bottom.querySelector('.right')!.textContent = fmt(bank.cash)); bank.onChange(upd); upd();
     page.game.querySelector('h3')!.insertAdjacentHTML('beforeend', ' <button class="btn2" style="float:right;font-size:13px;padding:4px 10px" data-rules>Rules</button>');
     page.game.querySelector('[data-rules]')!.addEventListener('click', () => modal('Roulette: Rules & Payouts', `<p>Predict where the ball will land on the 37-pocket wheel (1–36 plus 0).</p><table class="pay"><tr><td>Straight up (1 number)</td><td>35:1</td></tr><tr><td>Split (2)</td><td>17:1</td></tr><tr><td>Street (3)</td><td>11:1</td></tr><tr><td>Corner (4)</td><td>8:1</td></tr><tr><td>Six line (6)</td><td>5:1</td></tr><tr><td>Dozen / Column</td><td>2:1</td></tr><tr><td>Red/Black · Odd/Even · 1-18/19-36</td><td>1:1</td></tr></table><p>Click the center of a number for a straight bet, the line between two numbers for a split, a corner where four numbers meet for a corner bet, and the near edge of a column for a street.</p>`));
-    this.init([100, 500, 1000, 5000, 25000]);
-    this.chip = 500;
+    this.init([1, 5, 25, 100, 1000, 25000]);
+    this.chip = 5;
     this.ready();
   }
   guideSteps(): GuideStep[] {

@@ -20,7 +20,7 @@ export class CaribbeanStud extends Shell {
       { id: 'ante', x: 0, z: 0.82, w: 0.13, h: 0.13, shape: 'circle', label: 'ANTE', explain: '<b>Ante</b>: pays 1:1 if you win, or if the dealer doesn\'t qualify.' },
       { id: 'raise', x: 0, z: 1.0, w: 0.16, h: 0.1, label: 'BET', explain: '<b>Bet (Raise)</b>: 2× the Ante. Pays according to your hand, up to 100:1 for a Royal Flush.' },
     ];
-    buildHalfRound(this, { color: '#0d5a34', title: 'CARIBBEAN STUD POKER', sub: 'Dealer qualifies with Ace King or better', sign: 'CARIBBEAN STUD', signSub: '$500 – $100,000' });
+    buildHalfRound(this, { color: '#0d5a34', title: 'CARIBBEAN STUD POKER', sub: 'Dealer qualifies with Ace King or better', sign: 'CARIBBEAN STUD', signSub: '$5 – $100,000' });
   }
   seat() { return hrSeat(); }
   protected canBet(id: string) { return id === 'raise' ? 'You raise after seeing your cards.' : null; }

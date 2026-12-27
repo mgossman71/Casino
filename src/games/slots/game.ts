@@ -5,11 +5,11 @@ import { STRIPS, LINES, PAYS, SCATTER_PAY, THEMES, spin, evaluate, Sym, LineWin 
 import { audio } from '../../core/audio';
 import { toast, fmt } from '../../ui/hud';
 
-const LINE_BETS = [10, 25, 50, 100, 250, 500, 1000, 2500, 5000];
+const LINE_BETS = [0.1, 0.25, 1, 5, 25, 100, 500, 2500, 5000];
 export class SlotMachine extends Machine {
   id: string; name: string;
   theme: (typeof THEMES)[number];
-  lineBet = 100;
+  lineBet = 1;
   offsets = [0, 0, 0, 0, 0]; spinning = false; stopsAt: number[] = []; stopTimes: number[] = []; spinStart = 0;
   wins: LineWin[] = []; lastWin = 0; scatterHit = false;
   rulesHtml: string;

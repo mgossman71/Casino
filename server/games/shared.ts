@@ -230,7 +230,7 @@ interface BJHand { cards: Card[]; bet: number; done: boolean; doubled: boolean; 
 export class LiveBlackjackRoom extends RoundRoom {
   shoe = new Shoe(6); dealer: Card[] = []; hands = new Map<number, BJHand[]>(); turn: { userId: number; hand: number } | null = null; holeShown = false;
   private resolveAct?: (a: string) => void;
-  constructor(id: string) { super(id, 'blackjack', 'Live Blackjack', 'blackjack'); this.minTotal = 1000; }
+  constructor(id: string) { super(id, 'blackjack', 'Live Blackjack', 'blackjack'); this.minTotal = 10; }
   validBet(id: string) { return id === 'main' ? null : 'Place your bet in the betting circle.'; }
   publicState() {
     return {

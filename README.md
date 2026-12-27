@@ -57,7 +57,7 @@ Every game has a coach with three settings: **Off**, **Hints** and **Guided**.
 
 ## Accounts, money and invites
 
-- **Invite-only sign-up.** Members open an invite link (`/?invite=CODE`), choose a username and password, and start with $1,000,000 in play money, the same scale as big social casinos (table limits and chips are sized to match).
+- **Invite-only sign-up.** Members open an invite link (`/?invite=CODE`), choose a username and password, and start with $1,000,000 in play money, the same scale as big social casinos (table maximums and chips are sized to match: minimums are still $1–$25, so you can play small, and maximums run up to $500K–$1M).
 - **Invites.** Members create invite links up to their allowance (3 by default). Admins have unlimited invites and set each member's allowance.
 - **Admin panel.** Admins can add users, reset passwords (there's no email), edit any player's bankroll (**Admin → Edit bankroll**: set an exact amount or use the quick ± buttons; every change is logged and appears on the player's screen right away), promote or demote admins, and disable accounts. There must always be at least one active admin.
 - **Bankroll and settings** are stored on the server, so they follow members to any device.

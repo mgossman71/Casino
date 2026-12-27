@@ -20,13 +20,13 @@ export class ThreeCardPoker extends Shell {
 
   constructor(ctx: Ctx, at: THREE.Vector3, rotY = 0) {
     super(ctx, at, rotY);
-    this.limits = { min: 500, max: 100_000 };
+    this.limits = { min: 5, max: 100_000 };
     this.spots = [
       { id: 'pairplus', x: 0, z: 0.66, w: 0.13, h: 0.13, shape: 'circle', label: 'PAIR PLUS', explain: '<b>Pair Plus</b>: a side bet that your hand is a pair or better, no matter what the dealer has. Pays up to 40:1. House edge ≈7.3%.' },
       { id: 'ante', x: 0, z: 0.84, w: 0.13, h: 0.13, shape: 'circle', label: 'ANTE', explain: '<b>Ante</b>: your main bet. Pays 1:1 if you beat a qualifying dealer, plus an Ante Bonus for a straight or better.' },
       { id: 'play', x: 0, z: 1.01, w: 0.15, h: 0.1, label: 'PLAY', explain: '<b>Play</b>: if you choose to play, you put a bet equal to your Ante here. It pays 1:1.' },
     ];
-    buildHalfRound(this, { color: '#5e1020', title: 'THREE CARD POKER', sub: 'Dealer plays with Queen high or better', sign: 'THREE CARD POKER', signSub: '$500 – $100,000' });
+    buildHalfRound(this, { color: '#5e1020', title: 'THREE CARD POKER', sub: 'Dealer plays with Queen high or better', sign: 'THREE CARD POKER', signSub: '$5 – $100,000' });
   }
   seat() { return hrSeat(); }
   protected canBet(id: string) { return id === 'play' ? 'The Play bet is made after you see your cards.' : null; }

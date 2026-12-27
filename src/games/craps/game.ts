@@ -33,10 +33,10 @@ export class Craps extends Shell {
   ];
   constructor(ctx: Ctx, at: THREE.Vector3, rotY = 0) {
     super(ctx, at, rotY);
-    this.limits = { min: 500, max: 500_000 };
+    this.limits = { min: 5, max: 500_000 };
     this.spots = this.makeSpots();
     const L = 3.6, W = 1.4;
-    buildOval(this, { L, W, color: '#0d5a34', tub: true, sign: 'CRAPS', signSub: '$500 – $500,000 · 3-4-5× odds', stools: [], dealer: true,
+    buildOval(this, { L, W, color: '#0d5a34', tub: true, sign: 'CRAPS', signSub: '$5 – $500,000 · 3-4-5× odds', stools: [], dealer: true,
       draw: (c, px, sc) => {
         // mirrored decorative layout on the left half
         c.save(); c.strokeStyle = '#eadcae'; c.fillStyle = '#f1e4b8'; c.lineWidth = 4; c.textAlign = 'center'; c.textBaseline = 'middle';

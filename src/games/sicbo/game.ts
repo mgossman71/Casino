@@ -22,9 +22,9 @@ export class SicBo extends Shell {
   ];
   constructor(ctx: Ctx, at: THREE.Vector3, rotY = 0) {
     super(ctx, at, rotY);
-    this.limits = { min: 500, max: 200_000 };
+    this.limits = { min: 5, max: 200_000 };
     this.spots = this.makeSpots();
-    buildOval(this, { L: 2.4, W: 1.25, color: '#123d72', sign: 'SIC BO', signSub: '$500 – $200,000', stools: [-0.6, 0, 0.6] });
+    buildOval(this, { L: 2.4, W: 1.25, color: '#123d72', sign: 'SIC BO', signSub: '$5 – $200,000', stools: [-0.6, 0, 0.6] });
     this.dice = new DiceRoller(this.group, { minX: -0.075, maxX: 0.075, minZ: -0.53, maxZ: -0.38, floorY: this.top + 0.012 }, 3, 0.024, '#f4f1ea', () => audio.chip(1));
     for (const d of this.dice.dice) (d.mesh.material as THREE.MeshPhysicalMaterial[]).forEach((m, i) => { m.map = makeSicboFace(d.mesh.userData.faces[i]); });
     this.dice.place(new THREE.Vector3(-0.025, this.top + 0.012, -0.455));

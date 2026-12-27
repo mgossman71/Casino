@@ -24,7 +24,7 @@ export class LetItRide extends Shell {
       { id: 'b3', x: 0.14, z: 0.9, w: 0.12, h: 0.12, shape: 'circle', label: '$', explain: '<b>$ bet</b>: this bet always stays in action. Place your chips here.' },
     ];
     this.group.userData.cardZones = [{ name: 'Community', test: (_x: number, z: number) => z < 0.48 }, { name: 'You', test: () => true }];
-    buildHalfRound(this, { color: '#123d72', title: 'LET IT RIDE', sub: 'Pair of tens or better pays', sign: 'LET IT RIDE', signSub: '$500 – $100,000' });
+    buildHalfRound(this, { color: '#123d72', title: 'LET IT RIDE', sub: 'Pair of tens or better pays', sign: 'LET IT RIDE', signSub: '$5 – $100,000' });
   }
   seat() { return hrSeat(); }
   protected canBet(id: string) { return id !== 'b3' ? 'Place your bet on the $ spot; bets 1 and 2 match it automatically.' : null; }
