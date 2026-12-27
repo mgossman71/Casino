@@ -92,7 +92,7 @@ export class RouletteView extends GameView {
       if (i === 2 || i === 3) { const [a, b] = px(x, z); g.beginPath(); g.moveTo(a - 110, b); g.lineTo(a, b - 50); g.lineTo(a + 110, b); g.lineTo(a, b + 50); g.closePath(); g.fillStyle = i === 2 ? '#a3121c' : '#121212'; g.fill(); g.strokeStyle = INK; g.lineWidth = 5; g.stroke(); }
       else text(t, x, z, 70);
     });
-    text("GRAND FELT CASINO", 0.55, -0.42, 70);
+    text("HOUSE OF GOLD CASINO", 0.55, -0.42, 70);
     text(this.variant === 'eu' ? 'European Roulette · Single Zero' : 'American Roulette · Double Zero', 0.55, -0.34, 46, INK, 0, '"EB Garamond"');
   }
   private spotAt(e: PointerEvent) { const h = this.stage.pick(e, this.hits); return h ? (h.object.userData.spot as Spot) : null; }

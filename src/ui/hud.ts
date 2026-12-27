@@ -36,7 +36,7 @@ export class Hud {
   hint: HTMLDivElement;
   constructor(root: HTMLElement, private bank: Bankroll, private engine: Engine) {
     this.bar = el('div', 'hud', root);
-    this.bar.innerHTML = `<div class="logo">GRAND FELT<span>CASINO</span></div><div class="cash">Bankroll <b id="cash"></b></div>
+    this.bar.innerHTML = `<div class="logo">HOUSE OF GOLD<span>CASINO</span></div><div class="cash">Bankroll <b id="cash"></b></div>
       <span class="online" id="h-online" title="Players online"></span>
       <button class="btn small" id="h-cage">Cashier</button><button class="btn small" id="h-stats">Stats</button><button class="btn small" id="h-lb">Leaderboard</button><button class="btn small" id="h-inv">Invite</button>${bank.me.role === 'admin' ? '<button class="btn small" id="h-admin">Admin</button>' : ''}<button class="btn small" id="h-acct">${esc(bank.me.username)} ▾</button><button class="btn small" id="h-set">Settings</button><button class="btn small" id="h-help">Help</button>`;
     this.hint = el('div', 'walk-hint', root);
@@ -198,8 +198,8 @@ export class Hud {
   }
 
   help() {
-    modal('Welcome to Grand Felt', `
-      <p>Pick any game from the <b>lobby</b> (click <b>♣ PLAY</b> or the Grand Felt logo to return to it). At a table, choose a chip and click a betting spot on the felt; right-click (or long-press on a phone) removes a chip. Drag to look around the table, scroll to zoom, and press <b>Recenter</b> to reset the view.</p>
+    modal('Welcome to House of Gold', `
+      <p>Pick any game from the <b>lobby</b> (click <b>♣ PLAY</b> or the House of Gold logo to return to it). At a table, choose a chip and click a betting spot on the felt; right-click (or long-press on a phone) removes a chip. Drag to look around the table, scroll to zoom, and press <b>Recenter</b> to reset the view.</p>
       <h4>Games</h4><ul><li><b>Table games:</b> Blackjack, Spanish 21, Baccarat, Mini Baccarat, Casino War</li><li><b>Poker games:</b> Three Card Poker, Ultimate Texas Hold'em, Let It Ride, Caribbean Stud, Pai Gow Poker</li><li><b>Dice & wheels:</b> European and American Roulette, Craps, Sic Bo, Big Six</li><li><b>Machines:</b> four slot themes, three video poker games, video keno</li><li><b>Live:</b> blackjack, roulette, baccarat and craps shared with other players, plus the Hold'em poker room</li></ul>
       <h4>Learning</h4><p>Every game has a <b>Coach</b>: it suggests the best move and explains why, warns you before a costly mistake, explains any spot on the felt when you hover over it, and offers a guided lesson the first time you play.</p>
       <p>All chips are play money, saved to your account. Visit the <b>Cashier</b> for a free marker, check <b>Stats</b> and <b>Ranks</b>, use <b>Invite</b> to bring friends in, and click the <b>● online</b> counter to challenge another player.</p>`);

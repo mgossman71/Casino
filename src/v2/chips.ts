@@ -32,7 +32,7 @@ function face(v: number) {
   g.strokeStyle = c.base; g.lineWidth = 10; g.beginPath(); g.arc(m, m, m * 0.56, 0, Math.PI * 2); g.stroke();
   g.fillStyle = v === 1 ? c.ink : c.base === '#141414' ? '#141414' : c.base; g.textAlign = 'center'; g.textBaseline = 'middle';
   g.font = `700 ${c.label.length > 2 ? 230 : 290}px "EB Garamond", Georgia, serif`; g.fillText(c.label, m, m - 8);
-  g.font = '600 52px "Cinzel", Georgia, serif'; g.fillText('GRAND FELT', m, m + 175); g.fillText('CASINO', m, m - 180);
+  g.font = '600 44px "Cinzel", Georgia, serif'; g.fillText('HOUSE OF GOLD', m, m + 175); g.fillText('CASINO', m, m - 180);
   // clay grain
   const img = g.getImageData(0, 0, S, S); for (let i = 0; i < img.data.length; i += 4) { const n = (Math.random() - 0.5) * 10; img.data[i] += n; img.data[i + 1] += n; img.data[i + 2] += n; } g.putImageData(img, 0, 0);
   const t = canvasTex(cv); faceCache.set(v, t); return t;

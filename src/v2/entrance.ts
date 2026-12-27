@@ -10,7 +10,7 @@ import { el } from './ui';
 import { startTier, dprFor, Tier, isMobileDevice, freeScene } from './perf';
 
 /**
- * Night-time entrance: an original lakeside Italian-style resort ("Grand Felt Lake Resort")
+ * Night-time entrance: an original lakeside Italian-style resort ("House of Gold Lake Resort")
  * seen from a balustraded promenade, with a large choreographed fountain show on the lake,
  * synthesized water sound and an original orchestral loop.
  */
@@ -56,7 +56,7 @@ export class Entrance {
     this.composer.addPass(new OutputPass());
 
     this.overlay = el('div', 'entrance-ui', `
-      <div class="ent-title"><div class="ent-small">WELCOME TO THE</div><h1>GRAND FELT</h1><div class="ent-sub">Lake Resort &amp; Casino · Fountains on the Lake</div></div>
+      <div class="ent-title"><div class="ent-small">WELCOME TO THE</div><h1>HOUSE OF GOLD</h1><div class="ent-sub">Lake Resort &amp; Casino · Fountains on the Lake</div></div>
       <button class="ent-enter">Enter the Casino</button>
       <button class="ent-sound" title="Sound">♪ Sound on</button>
       <div class="ent-hint">The fountains perform to music every few minutes, all night.</div>`, host);

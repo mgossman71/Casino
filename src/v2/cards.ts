@@ -68,7 +68,7 @@ export function backTexture(): THREE.Texture {
   g.strokeStyle = '#e8c56e'; g.lineWidth = 10; roundRect(g, 90, 90, W - 180, H - 180, 26); g.stroke();
   g.fillStyle = '#7a0d16'; g.beginPath(); g.ellipse(W / 2, H / 2, 230, 230, 0, 0, Math.PI * 2); g.fill(); g.strokeStyle = '#e8c56e'; g.lineWidth = 8; g.stroke();
   g.fillStyle = '#e8c56e'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '700 110px "Cinzel", Georgia, serif'; g.fillText('GF', W / 2, H / 2 - 20);
-  g.font = '600 44px "Cinzel", Georgia, serif'; g.fillText('GRAND FELT', W / 2, H / 2 + 90);
+  g.font = '600 36px "Cinzel", Georgia, serif'; g.fillText('HOUSE OF GOLD', W / 2, H / 2 + 90);
   return (backTex = canvasTex(cv));
 }
 

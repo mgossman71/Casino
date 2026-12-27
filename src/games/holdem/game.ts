@@ -37,7 +37,7 @@ export class HoldemRoom extends Shell {
     this.roomId = `poker-${stakes}`;
     this.name = `Live Hold'em ${fmt(stakes / 2)}/${fmt(stakes)}${n > 1 ? ` (Table ${n})` : ''}`;
     buildOval(this, { L: 2.6, W: 1.3, color: '#123d72', sign: "LIVE TEXAS HOLD'EM", signSub: `${fmt(stakes / 2)}/${fmt(stakes)} Limit · Real players`, stools: [], dealer: true,
-      draw: (c, px) => { const [x, y] = px(0, -0.05); c.fillStyle = '#f1e4b8'; c.font = 'bold 60px Georgia'; c.textAlign = 'center'; c.globalAlpha = 0.6; c.fillText('GRAND FELT POKER ROOM', x, y - 200); c.globalAlpha = 1; } });
+      draw: (c, px) => { const [x, y] = px(0, -0.05); c.fillStyle = '#f1e4b8'; c.font = 'bold 60px Georgia'; c.textAlign = 'center'; c.globalAlpha = 0.6; c.fillText('HOUSE OF GOLD POKER ROOM', x, y - 200); c.globalAlpha = 1; } });
     this.trayPos.set(0, this.top, -0.5);
     this.group.userData.cardZones = [{ name: 'Board', test: (x: number, z: number) => Math.abs(z + 0.05) < 0.12 && Math.abs(x) < 0.35 }, { name: 'You', test: (x: number, z: number) => z > 0.3 && Math.abs(x) < 0.3 }, { name: 'Opponents', test: () => true }];
     this.dealer?.group.position.set(0.35, 0, -0.98);

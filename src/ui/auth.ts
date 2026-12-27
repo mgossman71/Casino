@@ -16,7 +16,7 @@ export async function ensureLoggedIn(): Promise<Me> {
         inviteInfo = v.valid ? `<p class="ok">You've been invited by <b>${esc(v.invitedBy!)}</b>. Pick a username and password to create your account.</p>` : '<p class="err">This invite link is invalid, already used, or expired. Ask for a new one.</p>';
       }
       root.innerHTML = `<div class="auth-card">
-        <div class="logo logo-big">GRAND FELT<span>CASINO</span></div>
+        <div class="logo logo-big">HOUSE OF GOLD<span>CASINO</span></div>
         <div class="tabs"><button class="${mode === 'login' ? 'on' : ''}" data-m="login">Log in</button><button class="${mode === 'register' ? 'on' : ''}" data-m="register">I have an invite</button></div>
         ${inviteInfo}
         <form>
@@ -53,7 +53,7 @@ export const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', 
 function firstRunSetup(): Promise<Me> {
   return new Promise((resolve) => {
     const root = document.createElement('div'); root.className = 'auth-screen'; document.body.appendChild(root);
-    root.innerHTML = `<div class="auth-card"><div class="logo logo-big">GRAND FELT<span>CASINO</span></div>
+    root.innerHTML = `<div class="auth-card"><div class="logo logo-big">HOUSE OF GOLD<span>CASINO</span></div>
       <p class="ok">Welcome! No accounts exist yet. Create the <b>admin account</b> to finish setting up your casino.</p>
       <form><label>Admin username<input name="username" required minlength="3" maxlength="20" autocomplete="username"></label>
       <label>Password<input name="password" type="password" required minlength="8" autocomplete="new-password"></label>

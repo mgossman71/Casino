@@ -1,12 +1,12 @@
-# Grand Felt Casino
+# House of Gold Casino
 
 An invite-only online casino you run yourself: 30 play-money games on realistic 3D tables, a coach that teaches every game as you play, and live tables where members play together or challenge each other head-to-head.
 
 Built with Three.js, TypeScript and Vite, with a Node (Fastify + WebSocket) server and SQLite. One Docker Compose service runs everything.
 
-![The Grand Felt Lake Resort entrance: a fountain show on the lake at night](docs/screenshots/entrance.jpg)
+![The House of Gold Lake Resort entrance: a fountain show on the lake at night](docs/screenshots/entrance.jpg)
 
-Players arrive at the **Grand Felt Lake Resort**: standing at a lakeside promenade at night, they watch a choreographed fountain show (swaying jets, towering shooters and mist across the lake) in front of an original Italianate resort, with water sounds and an orchestral score, all generated in real time. **Enter the Casino** opens the **floor map**, a hi-def overhead view of the casino floor: hover a table to highlight it, click to play. Switch to the **Game list** at any time; the choice is remembered.
+Players arrive at the **House of Gold Lake Resort**: standing at a lakeside promenade at night, they watch a choreographed fountain show (swaying jets, towering shooters and mist across the lake) in front of an original Italianate resort, with water sounds and an orchestral score, all generated in real time. **Enter the Casino** opens the **floor map**, a hi-def overhead view of the casino floor: hover a table to highlight it, click to play. Switch to the **Game list** at any time; the choice is remembered.
 
 ![Casino floor map: every table and machine, clickable](docs/screenshots/floor-map.jpg)
 

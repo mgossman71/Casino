@@ -22,7 +22,7 @@ export function confirm2(title: string, body: string, ok = 'Do it anyway', cance
 export function topbar(root: HTMLElement, bank: Bankroll, nav: (to: string) => void, extra: { onOnline: () => void; onCage: () => void; onStats: () => void; onLeaders: () => void; onInvite: () => void; onAdmin?: () => void; onAccount: () => void; onHelp: () => void; onLogout: () => void }) {
   const bar = el('div', 'topbar', `
     <button class="menubtn" aria-label="Menu">☰</button>
-    <div class="brand" data-go="lobby"><div class="mark">♠</div><div>GRAND FELT<small>CASINO</small></div></div>
+    <div class="brand" data-go="lobby"><div class="mark">♠</div><div>HOUSE OF GOLD<small>CASINO</small></div></div>
     <nav class="nav"><a data-go="lobby">♣ PLAY</a><a data-k="lb">♛ RANKS</a><a data-k="stats">◷ STATS</a><a data-k="inv">✉ INVITE</a><a data-k="cage">⛁ CASHIER</a>${extra.onAdmin ? '<a data-k="admin">⚙ ADMIN</a>' : ''}<a data-k="help">? HELP</a></nav>
     <div class="spacer"></div>
     <span class="pill" data-k="online"><span class="dot"></span><span class="n">0</span> online</span>
@@ -75,7 +75,7 @@ export const GAMES: GameInfo[] = [
 ];
 
 export function lobby(root: HTMLElement, onPick: (id: string) => void, onChallenge: () => void) {
-  const l = el('div', 'lobby', `<h1>Welcome to the Grand Felt</h1><p class="lead">Pick a table. Every game has a coach to teach you as you play.</p>`, root);
+  const l = el('div', 'lobby', `<h1>Welcome to the House of Gold</h1><p class="lead">Pick a table. Every game has a coach to teach you as you play.</p>`, root);
   const groups = [...new Set(GAMES.map((g) => g.group))];
   for (const gr of groups) {
     el('h2', '', gr.toUpperCase(), l);

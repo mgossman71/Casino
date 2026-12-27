@@ -125,7 +125,7 @@ export function chipFace(value: number): THREE.Texture {
   ctx.fillStyle = '#f7f3e8'; ctx.beginPath(); ctx.arc(128, 128, 78, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = '#222'; ctx.font = 'bold 58px Georgia'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillText(value >= 1000 ? value / 1000 + 'K' : String(value), 128, 124);
-  ctx.font = 'bold 16px Georgia'; ctx.fillText('GRAND FELT', 128, 168);
+  ctx.font = 'bold 13px Georgia'; ctx.fillText('HOUSE OF GOLD', 128, 168);
   noise(ctx, 256, 256, 10);
   const t = tex(c); chipCache.set(k, t); return t;
 }
