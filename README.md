@@ -6,7 +6,7 @@ Built with Three.js, TypeScript and Vite, with a Node (Fastify + WebSocket) serv
 
 ![The House of Gold Lake Resort entrance: a fountain show on the lake at night](docs/screenshots/entrance.jpg)
 
-Players arrive at the **House of Gold Lake Resort**: standing at a lakeside promenade at night, they watch a choreographed fountain show (swaying jets, towering shooters and mist across the lake) in front of an original Italianate resort, with water sounds and an orchestral score, all generated in real time. **Enter the Casino** opens the **floor map**, a hi-def overhead view of the casino floor: hover a table to highlight it, click to play. Switch to the **Game list** at any time; the choice is remembered.
+Players arrive at the **House of Gold Lake Resort**: standing at a lakeside promenade at night, they watch a choreographed fountain show (swaying jets, towering shooters and mist across the lake) in front of an original Italianate resort, with water sounds and an orchestral score, all generated in real time. **Enter the Casino** opens the **Game list**: a featured Live Blackjack banner, the daily bonus and spin, and tall picture tiles for every game, grouped by type. Each tile's artwork (card fans, roulette and Big Six wheels, dice, slot reels, video poker screens) is painted in the browser from the same card and chip drawings the tables use, with LIVE / HOT / NEW / BEST ODDS badges and the table limits; hover for a description and a **PLAY** button. Switch to the **floor map**, a hi-def overhead view of the casino floor, at any time; the choice is remembered.
 
 ![Casino floor map: every table and machine, clickable](docs/screenshots/floor-map.jpg)
 
@@ -16,7 +16,7 @@ Players arrive at the **House of Gold Lake Resort**: standing at a lakeside prom
 
 | | |
 |---|---|
-| ![Lobby](docs/screenshots/lobby.jpg) **Lobby.** Pick from 30 games grouped by type. | ![European Roulette](docs/screenshots/roulette.jpg) **Roulette.** A detailed wheel with a ball that drops into the winning pocket. Every bet is labeled with its amount. |
+| ![Lobby](docs/screenshots/lobby.jpg) **Lobby.** Pick from 30 games grouped by type. *(Screenshot predates the new picture tiles.)* | ![European Roulette](docs/screenshots/roulette.jpg) **Roulette.** A detailed wheel with a ball that drops into the winning pocket. Every bet is labeled with its amount. |
 | ![Craps](docs/screenshots/craps.jpg) **Craps.** The full layout, physics dice and the ON/OFF puck. | ![Ultimate Texas Hold'em](docs/screenshots/ultimate-texas-holdem.jpg) **Ultimate Texas Hold'em.** The coach estimates your chance of beating the dealer. |
 | ![Video Poker](docs/screenshots/video-poker.jpg) **Video Poker.** The coach checks all 32 possible holds and highlights the best one. | ![Sic Bo](docs/screenshots/sic-bo.jpg) **Sic Bo.** Three dice under a glass dome. Hover any box for its payout and house edge. |
 | ![Live poker room](docs/screenshots/poker-room.jpg) **Live poker room.** Real players at one table, with computer players filling empty seats. | ![Login](docs/screenshots/login.jpg) **Invite-only sign-in.** |

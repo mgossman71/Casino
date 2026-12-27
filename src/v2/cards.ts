@@ -14,6 +14,12 @@ const faceCache = new Map<string, THREE.Texture>();
 /** High-resolution "jumbo index" casino card face: large rank & suit in two corners, full pips or court panel. */
 export function faceTexture(c: Card): THREE.Texture {
   const key = c.rank + c.suit; if (faceCache.has(key)) return faceCache.get(key)!;
+  const t = canvasTex(cardCanvas(c)); faceCache.set(key, t); return t;
+}
+const canvasCache = new Map<string, HTMLCanvasElement>();
+/** The card face drawn on a plain canvas (also used for lobby tile art). */
+export function cardCanvas(c: Card): HTMLCanvasElement {
+  const key = c.rank + c.suit; const hit = canvasCache.get(key); if (hit) return hit;
   const [cv, g] = canvas(W, H);
   g.fillStyle = '#fbf9f3'; g.fillRect(0, 0, W, H);
   const grad = g.createLinearGradient(0, 0, W, H); grad.addColorStop(0, 'rgba(255,255,255,0.25)'); grad.addColorStop(1, 'rgba(0,0,0,0.04)'); g.fillStyle = grad; g.fillRect(0, 0, W, H);
@@ -52,7 +58,7 @@ export function faceTexture(c: Card): THREE.Texture {
     g.font = '160px "Segoe UI Symbol", "Apple Symbols", serif'; g.textBaseline = 'middle';
     for (const [x, y] of layouts[n]) { g.save(); g.translate(cx + 40 + x * 150, cy + y * 400); if (y > 0) g.rotate(Math.PI); g.fillText(s, 0, 0); g.restore(); }
   }
-  const t = canvasTex(cv); faceCache.set(key, t); return t;
+  canvasCache.set(key, cv); return cv;
 }
 let backTex: THREE.Texture | null = null;
 export function backTexture(): THREE.Texture {

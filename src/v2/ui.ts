@@ -1,6 +1,8 @@
 import { Bankroll } from '../bank/bankroll';
 import { esc } from '../ui/auth';
 import { fmt } from '../ui/hud';
+import { tileArt } from './tileart';
+import { loadFonts } from './assets';
 
 export function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', html = '', parent?: HTMLElement) { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; parent?.appendChild(e); return e; }
 export function panel(parent: HTMLElement, cls = '', html = '') { const p = el('div', `panel ${cls}`, html, parent); el('i', 'rv', '', p); return p; }
@@ -40,54 +42,81 @@ export function topbar(root: HTMLElement, bank: Bankroll, nav: (to: string) => v
   return { setOnline: (n: number) => ((bar.querySelector('.n') as HTMLElement).textContent = String(n)) };
 }
 
-export interface GameInfo { id: string; name: string; blurb: string; art: string; tone?: string; group: string; tag?: string }
+export interface GameInfo { id: string; name: string; blurb: string; art: string; tone?: string; group: string; tag?: string; limits?: string; badge?: string }
 export const GAMES: GameInfo[] = [
-  { id: 'blackjack', name: 'Blackjack', blurb: 'Beat the dealer to 21. Blackjack pays 3 to 2.', art: '🂡', group: 'Table Games' },
-  { id: 'spanish21', name: 'Spanish 21', blurb: 'No tens in the deck, but player 21 always wins.', art: '🂮', tone: 'blue', group: 'Table Games' },
-  { id: 'baccarat', name: 'Baccarat', blurb: 'Player or Banker: closest to nine wins.', art: '🂹', tone: 'red', group: 'Table Games' },
-  { id: 'minibac', name: 'Mini Baccarat', blurb: 'Baccarat at a cosy half-round table.', art: '🃉', group: 'Table Games' },
-  { id: 'war', name: 'Casino War', blurb: 'High card wins. On a tie, go to war.', art: '🃎', tone: 'blue', group: 'Table Games' },
-  { id: 'threecard', name: 'Three Card Poker', blurb: 'Ante, Play and Pair Plus.', art: '🃁', tone: 'red', group: 'Poker Games' },
-  { id: 'uth', name: "Ultimate Texas Hold'em", blurb: "Hold'em against the dealer. Bet big early.", art: '🂾', group: 'Poker Games' },
-  { id: 'letitride', name: 'Let It Ride', blurb: 'Pull back bets or let them ride to a big hand.', art: '🃛', tone: 'blue', group: 'Poker Games' },
-  { id: 'caribbean', name: 'Caribbean Stud', blurb: 'Five-card stud against the dealer.', art: '🂻', group: 'Poker Games' },
-  { id: 'paigow', name: 'Pai Gow Poker', blurb: 'Split seven cards into two hands.', art: '🃟', tone: 'red', group: 'Poker Games' },
-  { id: 'roulette', name: 'European Roulette', blurb: 'Single zero, 2.7% house edge.', art: '◉', tone: 'red', group: 'Dice & Wheels' },
-  { id: 'roulette-us', name: 'American Roulette', blurb: 'Double zero, the classic Vegas wheel.', art: '◎', group: 'Dice & Wheels' },
-  { id: 'craps', name: 'Craps', blurb: 'The liveliest game on the floor.', art: '⚅', group: 'Dice & Wheels' },
-  { id: 'sicbo', name: 'Sic Bo', blurb: 'Three dice under a glass dome.', art: '⚂', tone: 'blue', group: 'Dice & Wheels' },
-  { id: 'bigsix', name: 'Big Six Wheel', blurb: 'Spin the giant money wheel.', art: '☸', tone: 'red', group: 'Dice & Wheels' },
-  { id: 'slots-0', name: 'Golden Dragon Slots', blurb: 'Five reels, ten lines.', art: '🐉', tone: 'red', group: 'Machines' },
-  { id: 'slots-1', name: 'Lucky Sevens Slots', blurb: 'Classic sevens and cherries.', art: '7', tone: 'blue', group: 'Machines' },
-  { id: 'slots-2', name: "Pharaoh's Gold Slots", blurb: 'Treasures of the Nile.', art: '👑', tone: 'dark', group: 'Machines' },
-  { id: 'slots-3', name: 'Ocean Treasure Slots', blurb: 'Pearls of the deep.', art: '🐚', tone: 'blue', group: 'Machines' },
-  { id: 'vp-jacks', name: 'Jacks or Better', blurb: 'Video poker, 9/6 full pay.', art: '🃏', tone: 'dark', group: 'Machines' },
-  { id: 'vp-deuces', name: 'Deuces Wild', blurb: 'Video poker, all twos wild.', art: '🃂', tone: 'dark', group: 'Machines' },
-  { id: 'vp-dbonus', name: 'Double Bonus Poker', blurb: 'Video poker, big quad payouts.', art: '🃑', tone: 'dark', group: 'Machines' },
-  { id: 'keno', name: 'Video Keno', blurb: 'Pick up to ten numbers.', art: '⑧', tone: 'dark', group: 'Machines' },
-  { id: 'live-blackjack', name: 'Live Blackjack', blurb: 'Up to seven real players, one dealer.', art: '🂡', group: 'Live with Other Players', tag: 'LIVE' },
-  { id: 'live-roulette', name: 'Live Roulette', blurb: 'Everyone bets on the same spin.', art: '◉', tone: 'red', group: 'Live with Other Players', tag: 'LIVE' },
-  { id: 'live-baccarat', name: 'Live Baccarat', blurb: 'Shared coup, shared suspense.', art: '🂹', tone: 'red', group: 'Live with Other Players', tag: 'LIVE' },
-  { id: 'live-craps', name: 'Live Craps', blurb: 'Take turns as the shooter.', art: '⚅', group: 'Live with Other Players', tag: 'LIVE' },
-  { id: 'holdem-5', name: "Hold'em $250/$500", blurb: 'Limit poker vs real players (bots fill seats).', art: '♠', tone: 'blue', group: 'Poker Room', tag: 'LIVE' },
-  { id: 'holdem-10', name: "Hold'em $500/$1K", blurb: 'Limit poker vs real players.', art: '♠', tone: 'blue', group: 'Poker Room', tag: 'LIVE' },
-  { id: 'holdem-25', name: "Hold'em $1,250/$2,500", blurb: 'Higher stakes limit poker.', art: '♠', tone: 'blue', group: 'Poker Room', tag: 'LIVE' },
+  { id: 'blackjack', name: 'Blackjack', blurb: 'Beat the dealer to 21. Blackjack pays 3 to 2.', art: '🂡', group: 'Table Games', limits: '$1K – $500K', badge: 'HOT' },
+  { id: 'spanish21', name: 'Spanish 21', blurb: 'No tens in the deck, but player 21 always wins.', art: '🂮', tone: 'blue', group: 'Table Games', limits: '$1K – $500K' },
+  { id: 'baccarat', name: 'Baccarat', blurb: 'Player or Banker: closest to nine wins.', art: '🂹', tone: 'red', group: 'Table Games', limits: '$2.5K – $1M' },
+  { id: 'minibac', name: 'Mini Baccarat', blurb: 'Baccarat at a cosy half-round table.', art: '🃉', group: 'Table Games', limits: '$1K – $500K' },
+  { id: 'war', name: 'Casino War', blurb: 'High card wins. On a tie, go to war.', art: '🃎', tone: 'blue', group: 'Table Games', limits: '$500 – $500K' },
+  { id: 'threecard', name: 'Three Card Poker', blurb: 'Ante, Play and Pair Plus.', art: '🃁', tone: 'red', group: 'Poker Games', limits: '$500 – $100K' },
+  { id: 'uth', name: "Ultimate Texas Hold'em", blurb: "Hold'em against the dealer. Bet big early.", art: '🂾', group: 'Poker Games', limits: '$500 – $100K' },
+  { id: 'letitride', name: 'Let It Ride', blurb: 'Pull back bets or let them ride to a big hand.', art: '🃛', tone: 'blue', group: 'Poker Games', limits: '$500 – $100K' },
+  { id: 'caribbean', name: 'Caribbean Stud', blurb: 'Five-card stud against the dealer.', art: '🂻', group: 'Poker Games', limits: '$500 – $100K' },
+  { id: 'paigow', name: 'Pai Gow Poker', blurb: 'Split seven cards into two hands.', art: '🃟', tone: 'red', group: 'Poker Games', limits: '$1K – $200K' },
+  { id: 'roulette', name: 'European Roulette', blurb: 'Single zero, 2.7% house edge.', art: '◉', tone: 'red', group: 'Dice & Wheels', limits: '$100 – $100K' },
+  { id: 'roulette-us', name: 'American Roulette', blurb: 'Double zero, the classic Vegas wheel.', art: '◎', group: 'Dice & Wheels', limits: '$100 – $100K' },
+  { id: 'craps', name: 'Craps', blurb: 'The liveliest game on the floor.', art: '⚅', group: 'Dice & Wheels', limits: '$500 – $500K', badge: 'HOT' },
+  { id: 'sicbo', name: 'Sic Bo', blurb: 'Three dice under a glass dome.', art: '⚂', tone: 'blue', group: 'Dice & Wheels', limits: '$500 – $200K' },
+  { id: 'bigsix', name: 'Big Six Wheel', blurb: 'Spin the giant money wheel.', art: '☸', tone: 'red', group: 'Dice & Wheels', limits: '$100 – $50K' },
+  { id: 'slots-0', name: 'Golden Dragon Slots', blurb: 'Five reels, ten lines.', art: '🐉', tone: 'red', group: 'Machines', limits: '$100 – $50K', badge: 'HOT' },
+  { id: 'slots-1', name: 'Lucky Sevens Slots', blurb: 'Classic sevens and cherries.', art: '7', tone: 'blue', group: 'Machines', limits: '$100 – $50K' },
+  { id: 'slots-2', name: "Pharaoh's Gold Slots", blurb: 'Treasures of the Nile.', art: '👑', tone: 'dark', group: 'Machines', limits: '$100 – $50K', badge: 'JACKPOT' },
+  { id: 'slots-3', name: 'Ocean Treasure Slots', blurb: 'Pearls of the deep.', art: '🐚', tone: 'blue', group: 'Machines', limits: '$100 – $50K' },
+  { id: 'vp-jacks', name: 'Jacks or Better', blurb: 'Video poker, 9/6 full pay.', art: '🃏', tone: 'dark', group: 'Machines', limits: '$25 – $25K', badge: 'BEST ODDS' },
+  { id: 'vp-deuces', name: 'Deuces Wild', blurb: 'Video poker, all twos wild.', art: '🃂', tone: 'dark', group: 'Machines', limits: '$25 – $25K', badge: 'BEST ODDS' },
+  { id: 'vp-dbonus', name: 'Double Bonus Poker', blurb: 'Video poker, big quad payouts.', art: '🃑', tone: 'dark', group: 'Machines', limits: '$25 – $25K' },
+  { id: 'keno', name: 'Video Keno', blurb: 'Pick up to ten numbers.', art: '⑧', tone: 'dark', group: 'Machines', limits: '$100 – $2.5K' },
+  { id: 'live-blackjack', name: 'Live Blackjack', blurb: 'Up to seven real players, one dealer.', art: '🂡', group: 'Live with Other Players', tag: 'LIVE', limits: '$1K – $500K', badge: 'NEW' },
+  { id: 'live-roulette', name: 'Live Roulette', blurb: 'Everyone bets on the same spin.', art: '◉', tone: 'red', group: 'Live with Other Players', tag: 'LIVE', limits: '$100 – $100K', badge: 'NEW' },
+  { id: 'live-baccarat', name: 'Live Baccarat', blurb: 'Shared coup, shared suspense.', art: '🂹', tone: 'red', group: 'Live with Other Players', tag: 'LIVE', limits: '$2.5K – $1M', badge: 'NEW' },
+  { id: 'live-craps', name: 'Live Craps', blurb: 'Take turns as the shooter.', art: '⚅', group: 'Live with Other Players', tag: 'LIVE', limits: '$500 – $500K', badge: 'NEW' },
+  { id: 'holdem-5', name: "Hold'em $250/$500", blurb: 'Limit poker vs real players (bots fill seats).', art: '♠', tone: 'blue', group: 'Poker Room', tag: 'LIVE', limits: 'Buy-in $20K' },
+  { id: 'holdem-10', name: "Hold'em $500/$1K", blurb: 'Limit poker vs real players.', art: '♠', tone: 'blue', group: 'Poker Room', tag: 'LIVE', limits: 'Buy-in $40K' },
+  { id: 'holdem-25', name: "Hold'em $1,250/$2,500", blurb: 'Higher stakes limit poker.', art: '♠', tone: 'blue', group: 'Poker Room', tag: 'LIVE', limits: 'Buy-in $100K' },
 ];
 
 export function lobby(root: HTMLElement, onPick: (id: string) => void, onChallenge: () => void) {
   const l = el('div', 'lobby', `<h1>Welcome to the House of Gold</h1><p class="lead">Pick a table. Every game has a coach to teach you as you play.</p>`, root);
+  // featured banner row
+  const hero = el('div', 'hero-row', '', l);
+  const feat = GAMES.find((g) => g.id === 'live-blackjack')!;
+  const fb = el('div', 'hero-card', `<div class="hero-art"></div><div class="hero-txt"><span class="badge live"><i></i>LIVE NOW</span><h3>${feat.name}</h3><p>${feat.blurb} Sit with real players at the big table.</p><button class="btn2 gold">Play now</button></div>`, hero);
+  fb.addEventListener('click', () => onPick(feat.id));
+  const promo = el('div', 'hero-card promo', `<div class="promo-wheel">🎁</div><div class="hero-txt"><span class="badge hot">FREE</span><h3>Daily Bonus &amp; Spin</h3><p>Collect your daily bonus, keep your streak going, and spin the wheel for up to $2,000,000 every day.</p><button class="btn2 gold">Spin now</button></div>`, hero);
+  promo.addEventListener('click', () => (document.querySelector('.rw-gift:not(.hidden)') as HTMLElement | null)?.click() ?? toast2('You already spun today. Come back tomorrow!'));
+  const queue: { img: HTMLElement; g: GameInfo }[] = [];
+  let i = 0;
   const groups = [...new Set(GAMES.map((g) => g.group))];
   for (const gr of groups) {
-    el('h2', '', gr.toUpperCase(), l);
+    const list = GAMES.filter((x) => x.group === gr);
+    el('h2', '', `${gr.toUpperCase()} <small>${list.length} games</small>`, l);
     const grid = el('div', 'grid', '', l);
-    for (const g of GAMES.filter((x) => x.group === gr)) {
-      const c = panel(grid, 'game-card', `<div class="art ${g.tone ?? ''}">${g.art}</div><div class="body"><h4>${g.name}</h4><p>${g.blurb}</p>${g.tag ? `<span class="tag new">${g.tag}</span>` : ''}</div>`);
+    for (const g of list) {
+      const c = el('div', 'game-card', `<div class="gc-art"></div>
+        ${g.tag === 'LIVE' ? '<span class="badge live"><i></i>LIVE</span>' : ''}${g.badge ? `<span class="badge ${g.badge === 'HOT' ? 'hot' : g.badge === 'NEW' ? 'new' : 'odds'}">${g.badge}</span>` : ''}
+        <div class="gc-hover"><p>${g.blurb}</p><span class="play">PLAY</span></div>
+        ${g.limits ? `<div class="gc-limits">${g.limits}</div>` : ''}`, grid);
+      c.style.animationDelay = `${Math.min(i++, 20) * 30}ms`;
+      c.title = g.name; c.tabIndex = 0;
       c.addEventListener('click', () => onPick(g.id));
+      c.addEventListener('keydown', (e) => { if (e.key === 'Enter') onPick(g.id); });
+      queue.push({ img: c.querySelector('.gc-art') as HTMLElement, g });
     }
   }
   el('h2', '', 'CHALLENGE A PLAYER', l);
   const p = panel(l, '', `<p class="coachbody">Play head-to-head against another member: heads-up Hold'em or a high-card duel at private tables.</p><button class="btn2 gold">See who's online</button>`);
   p.querySelector('button')!.addEventListener('click', onChallenge);
+  // paint art lazily as tiles come into view (a few per frame so scrolling stays smooth)
+  const paint = (img: HTMLElement, g: GameInfo) => { if (!img.dataset.done) { img.dataset.done = '1'; img.style.backgroundImage = `url(${tileArt(g.id, g.name)})`; } };
+  const pending = new Set<{ img: HTMLElement; g: GameInfo }>();
+  let raf = 0;
+  const pump = () => { raf = 0; const t0 = performance.now(); for (const q of pending) { paint(q.img, q.g); pending.delete(q); if (performance.now() - t0 > 24) break; } if (pending.size) raf = requestAnimationFrame(pump); };
+  const io = new IntersectionObserver((ents) => { for (const e of ents) if (e.isIntersecting) { const q = queue.find((x) => x.img === e.target); if (q) { pending.add(q); io.unobserve(e.target); } } if (!raf && pending.size) raf = requestAnimationFrame(pump); }, { root: null, rootMargin: '300px' });
+  void loadFonts().then(() => {
+    (fb.querySelector('.hero-art') as HTMLElement).style.backgroundImage = `url(${tileArt(feat.id, '')})`;
+    queue.forEach((q) => io.observe(q.img));
+  });
   return l;
 }
 

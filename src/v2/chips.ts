@@ -19,6 +19,12 @@ const COL: Record<number, { base: string; insert: string; ink: string; label: st
 const faceCache = new Map<number, THREE.Texture>(), edgeCache = new Map<number, THREE.Texture>();
 function face(v: number) {
   if (faceCache.has(v)) return faceCache.get(v)!;
+  const t = canvasTex(chipCanvas(v)); faceCache.set(v, t); return t;
+}
+const chipCanvasCache = new Map<number, HTMLCanvasElement>();
+/** The chip face drawn on a plain canvas (also used for lobby tile art). */
+export function chipCanvas(v: number): HTMLCanvasElement {
+  const hit = chipCanvasCache.get(v); if (hit) return hit;
   const c = COL[v]; const S = 1024; const [cv, g] = canvas(S, S); const m = S / 2;
   g.fillStyle = c.base; g.beginPath(); g.arc(m, m, m, 0, Math.PI * 2); g.fill();
   // edge inserts visible on the face rim
@@ -35,7 +41,7 @@ function face(v: number) {
   g.font = '600 44px "Cinzel", Georgia, serif'; g.fillText('HOUSE OF GOLD', m, m + 175); g.fillText('CASINO', m, m - 180);
   // clay grain
   const img = g.getImageData(0, 0, S, S); for (let i = 0; i < img.data.length; i += 4) { const n = (Math.random() - 0.5) * 10; img.data[i] += n; img.data[i + 1] += n; img.data[i + 2] += n; } g.putImageData(img, 0, 0);
-  const t = canvasTex(cv); faceCache.set(v, t); return t;
+  chipCanvasCache.set(v, cv); return cv;
 }
 function edge(v: number) {
   if (edgeCache.has(v)) return edgeCache.get(v)!;
