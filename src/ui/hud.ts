@@ -164,7 +164,7 @@ export class Hud {
         ${r.users.map((u) => `<tr class="${u.disabled ? 'off' : ''}"><td>${esc(u.username)}${u.role === 'admin' ? ' <i>(admin)</i>' : ''}</td><td>${esc(u.invited_by ?? '')}</td><td>${fmt(u.cash)}</td>
           <td><input type="number" min="0" max="1000" value="${u.invites_left}" data-inv="${u.id}" style="width:56px" ${u.role === 'admin' ? 'disabled' : ''}></td>
           <td>${u.last_seen ? new Date(u.last_seen).toLocaleString() : 'never'}</td>
-          <td><button class="btn small" data-pw="${u.id}">Reset password</button> <button class="btn small" data-chips="${u.id}">Chips…</button> <button class="btn small" data-role="${u.id}" data-to="${u.role === 'admin' ? 'player' : 'admin'}">${u.role === 'admin' ? 'Make player' : 'Make admin'}</button> <button class="btn small ${u.disabled ? '' : 'danger'}" data-dis="${u.id}" data-to="${u.disabled ? 0 : 1}">${u.disabled ? 'Enable' : 'Disable'}</button></td></tr>`).join('')}</table>`;
+          <td><button class="btn small" data-pw="${u.id}">Reset password</button> <button class="btn small" data-chips="${u.id}" data-name="${esc(u.username)}" data-cash="${u.cash}">Edit bankroll</button> <button class="btn small" data-role="${u.id}" data-to="${u.role === 'admin' ? 'player' : 'admin'}">${u.role === 'admin' ? 'Make player' : 'Make admin'}</button> <button class="btn small ${u.disabled ? '' : 'danger'}" data-dis="${u.id}" data-to="${u.disabled ? 0 : 1}">${u.disabled ? 'Enable' : 'Disable'}</button></td></tr>`).join('')}</table>`;
       m.querySelector('#adduser')!.addEventListener('submit', async (e) => {
         e.preventDefault(); const f = Object.fromEntries(new FormData(e.target as HTMLFormElement));
         try { await api('/api/admin/users', { body: f }); toast(`User ${esc(String(f.username))} created. Give them the temporary password privately.`); void render(); } catch (err) { toast((err as Error).message); }
@@ -172,7 +172,16 @@ export class Hud {
       const post = async (id: string, body: unknown, msg: string) => { try { await api(`/api/admin/users/${id}`, { body }); toast(msg); void render(); } catch (e) { toast((e as Error).message); } };
       m.querySelectorAll<HTMLInputElement>('[data-inv]').forEach((i) => i.addEventListener('change', () => post(i.dataset.inv!, { invitesLeft: Number(i.value) }, 'Invite allowance updated.')));
       m.querySelectorAll<HTMLButtonElement>('[data-pw]').forEach((b) => b.addEventListener('click', () => { const p = prompt('New temporary password (8+ characters). Give it to the player privately:'); if (p) void post(b.dataset.pw!, { newPassword: p }, 'Password reset. The player has been logged out everywhere.'); }));
-      m.querySelectorAll<HTMLButtonElement>('[data-chips]').forEach((b) => b.addEventListener('click', () => { const a = Number(prompt('Add chips (use a negative number to remove):', '1000000')); if (a) void post(b.dataset.chips!, { addChips: a }, 'Bankroll adjusted.'); }));
+      m.querySelectorAll<HTMLButtonElement>('[data-chips]').forEach((b) => b.addEventListener('click', () => {
+        const cur = Number(b.dataset.cash) || 0;
+        const d = modal(`Edit bankroll: ${b.dataset.name}`, `<p>Current bankroll: <b>${fmt(cur)}</b></p>
+          <form class="row" id="setcash"><label style="flex:1">New bankroll ($) <input name="v" type="number" min="0" step="0.01" value="${cur}" required style="width:100%"></label><button class="btn gold">Set</button></form>
+          <p class="muted">Quick adjust:</p><div class="row">${[-1e6, -1e5, 1e5, 1e6, 1e7].map((a) => `<button class="btn small" data-add="${a}">${a > 0 ? '+' : '−'}${fmt(Math.abs(a))}</button>`).join(' ')}</div>
+          <p class="muted">The change is logged in the player's history and shows up on their screen right away.</p>`);
+        const inp = d.querySelector<HTMLInputElement>('input[name=v]')!; inp.focus(); inp.select();
+        d.querySelector('#setcash')!.addEventListener('submit', (e) => { e.preventDefault(); d.remove(); void post(b.dataset.chips!, { setCash: Number(inp.value) }, `Bankroll set to ${fmt(Number(inp.value))}.`); });
+        d.querySelectorAll<HTMLButtonElement>('[data-add]').forEach((q) => q.addEventListener('click', () => { inp.value = String(Math.max(0, Math.round((Number(inp.value) + Number(q.dataset.add)) * 100) / 100)); }));
+      }));
       m.querySelectorAll<HTMLButtonElement>('[data-role]').forEach((b) => b.addEventListener('click', () => post(b.dataset.role!, { role: b.dataset.to }, 'Role changed.')));
       m.querySelectorAll<HTMLButtonElement>('[data-dis]').forEach((b) => b.addEventListener('click', () => post(b.dataset.dis!, { disabled: b.dataset.to === '1' }, b.dataset.to === '1' ? 'Account disabled.' : 'Account enabled.')));
     };

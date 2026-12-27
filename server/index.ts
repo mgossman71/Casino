@@ -8,7 +8,7 @@ import { db, tx, UserRow } from './db';
 import { hashPassword, verifyPassword, createSession, userForToken, destroySession, destroyUserSessions, newInviteCode, validUsername, validPassword, SESSION_DAYS } from './auth';
 import { registerRealtime } from './realtime';
 import { addRoom } from './rooms';
-import { refundStrandedChips } from './bank';
+import { refundStrandedChips, pushBalance } from './bank';
 import { rewardStatus, claimDaily, dailySpin, refill } from './rewards';
 import { PokerRoom } from './games/poker';
 import { LiveRouletteRoom, LiveBaccaratRoom, LiveCrapsRoom, LiveBlackjackRoom, RoundRoom } from './games/shared';
@@ -311,19 +311,30 @@ app.post('/api/admin/users', async (req, reply) => {
 app.post('/api/admin/users/:id', async (req, reply) => {
   const admin = requireAdmin(req, reply); if (!admin) return;
   const id = Number((req.params as { id: string }).id);
-  const b = body<{ invitesLeft?: number; disabled?: boolean; role?: 'admin' | 'player'; newPassword?: string; addChips?: number }>(req);
+  const b = body<{ invitesLeft?: number; disabled?: boolean; role?: 'admin' | 'player'; newPassword?: string; addChips?: number; setCash?: number }>(req);
   const target = db.prepare('SELECT * FROM users WHERE id = ?').get(id) as UserRow | undefined;
   if (!target) return reply.code(404).send({ error: 'No such user.' });
   if (id === admin.id && (b.disabled || b.role === 'player')) return reply.code(400).send({ error: 'You can\'t disable or demote yourself.' });
   const activeAdmins = (db.prepare("SELECT COUNT(*) AS n FROM users WHERE role = 'admin' AND disabled = 0").get() as { n: number }).n;
   if (target.role === 'admin' && !target.disabled && (b.disabled || b.role === 'player') && activeAdmins <= 1) return reply.code(400).send({ error: 'There must always be at least one active admin.' });
   if (b.addChips !== undefined && b.addChips !== null && !Number.isFinite(Number(b.addChips))) return reply.code(400).send({ error: 'Chips must be a number.' });
+  if (b.setCash !== undefined && b.setCash !== null && !(Number.isFinite(Number(b.setCash)) && Number(b.setCash) >= 0 && Number(b.setCash) <= 1e12)) return reply.code(400).send({ error: 'Bankroll must be a number from 0 to 1,000,000,000,000.' });
   if (b.invitesLeft !== undefined && !Number.isFinite(Number(b.invitesLeft))) return reply.code(400).send({ error: 'Invites must be a number.' });
   if (b.invitesLeft !== undefined) db.prepare('UPDATE users SET invites_left = ? WHERE id = ?').run(Math.max(0, Math.min(1000, Math.floor(b.invitesLeft))), id);
   if (b.disabled !== undefined) { db.prepare('UPDATE users SET disabled = ? WHERE id = ?').run(b.disabled ? 1 : 0, id); if (b.disabled) destroyUserSessions(id); }
   if (b.role === 'admin' || b.role === 'player') db.prepare('UPDATE users SET role = ? WHERE id = ?').run(b.role, id);
   if (b.newPassword !== undefined) { if (!validPassword(b.newPassword)) return reply.code(400).send({ error: 'Password must be at least 8 characters.' }); db.prepare('UPDATE users SET pass_hash = ? WHERE id = ?').run(hashPassword(b.newPassword), id); destroyUserSessions(id); }
-  if (Number(b.addChips)) { const a = Math.round(Math.max(-1e7, Math.min(1e7, Number(b.addChips))) * 100) / 100; db.prepare('UPDATE users SET cash = MAX(0, IFNULL(cash, 0) + ?) WHERE id = ?').run(a, id); db.prepare('INSERT INTO ledger (user_id, t, game, kind, amount, note) VALUES (?, ?, ?, ?, ?, ?)').run(id, Date.now(), 'cage', 'adjust', a, `by ${admin.username}`); }
+  if (Number(b.addChips) || (b.setCash !== undefined && b.setCash !== null)) {
+    tx(() => {
+      const before = Number((db.prepare('SELECT cash FROM users WHERE id = ?').get(id) as { cash: number }).cash) || 0;
+      const after = b.setCash !== undefined && b.setCash !== null ? Math.round(Number(b.setCash) * 100) / 100 : Math.max(0, Math.round((before + Math.max(-1e12, Math.min(1e12, Number(b.addChips)))) * 100) / 100);
+      const delta = Math.round((after - before) * 100) / 100;
+      if (!delta) return;
+      db.prepare('UPDATE users SET cash = ? WHERE id = ?').run(after, id);
+      db.prepare('INSERT INTO ledger (user_id, t, game, kind, amount, note) VALUES (?, ?, ?, ?, ?, ?)').run(id, Date.now(), 'cage', 'adjust', delta, `by ${admin.username}`);
+    });
+    pushBalance(id);
+  }
   return { ok: true };
 });
 app.get('/api/admin/invites', async (req, reply) => {
