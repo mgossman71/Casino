@@ -34,7 +34,7 @@ export class RouletteView extends GameView {
     }
     stage.frame(new THREE.Vector3(-0.1, 0, 0.1), 0.95, 2.4);
     stage.onUpdate((dt) => { if (!this.spinning) { this.wheel.rotor.rotation.y += dt * 0.25; if (this.ballRel !== null) this.placeBall(); } });
-    page.sub.textContent = variant === 'eu' ? 'Single zero · House edge 2.7% on every bet · $1–$1,000 per spot' : 'Double zero · House edge 5.26% (top line 7.89%) · $1–$1,000 per spot';
+    page.sub.textContent = variant === 'eu' ? 'Single zero · House edge 2.7% on every bet · $1–$100,000 per spot' : 'Double zero · House edge 5.26% (top line 7.89%) · $1–$100,000 per spot';
     page.top.querySelector('.name')!.textContent = 'Croupier';
     page.bottom.querySelector('.name')!.textContent = bank.me.username;
     const upd = () => (page.bottom.querySelector('.right')!.textContent = fmt(bank.cash)); bank.onChange(upd); upd();
@@ -107,7 +107,7 @@ export class RouletteView extends GameView {
     const cur = this.bets[sp.id] ?? 0;
     const next = right ? Math.max(0, cur - this.chip) : cur + this.chip;
     if (!right && this.total() + this.chip > this.bank.cash) return this.toast('Not enough money in your bankroll.');
-    if (next > 1000) return this.toast('Table maximum is $1,000 per spot.');
+    if (next > 100_000) return this.toast('Table maximum is $100,000 per spot.');
     if (next) this.bets[sp.id] = next; else delete this.bets[sp.id];
     this.showStack(sp.id, next, new THREE.Vector3(sp.x, 0, sp.z));
     audio.chip(1); if (!right) this.event('bet');

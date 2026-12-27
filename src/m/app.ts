@@ -129,7 +129,7 @@ function lobby() {
   const queue: { img: HTMLElement; g: GameInfo }[] = [];
   for (const gr of groups) {
     const list = GAMES.filter((x) => x.group === gr).sort((a, b) => order(a) - order(b));
-    el('h2', '', `${gr} <small>${list.filter((g) => MOBILE[g.id]).length ? `${list.filter((g) => MOBILE[g.id]).length} on mobile` : 'desktop only for now'}</small>`, l);
+    el('h2', '', `${gr} <small>${list.length} game${list.length === 1 ? '' : 's'}</small>`, l);
     const grid = el('div', 'm-grid', '', l);
     for (const g of list) {
       const ok = !!MOBILE[g.id];

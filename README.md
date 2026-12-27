@@ -16,10 +16,10 @@ Players arrive at the **House of Gold Lake Resort**: standing at a lakeside prom
 
 | | |
 |---|---|
-| ![Lobby](docs/screenshots/lobby.jpg) **Lobby.** Pick from 30 games grouped by type. *(Screenshot predates the new picture tiles.)* | ![European Roulette](docs/screenshots/roulette.jpg) **Roulette.** A detailed wheel with a ball that drops into the winning pocket. Every bet is labeled with its amount. |
-| ![Craps](docs/screenshots/craps.jpg) **Craps.** The full layout, physics dice and the ON/OFF puck. | ![Ultimate Texas Hold'em](docs/screenshots/ultimate-texas-holdem.jpg) **Ultimate Texas Hold'em.** The coach estimates your chance of beating the dealer. |
+| ![Lobby](docs/screenshots/lobby.jpg) **Lobby.** Featured banners and picture tiles for all 30 games, grouped by type, with table limits. | ![European Roulette](docs/screenshots/roulette.jpg) **Roulette.** A detailed wheel with a ball that drops into the winning pocket. Every bet on the felt is labeled with its amount. |
+| ![Craps](docs/screenshots/craps.jpg) **Craps.** The full layout, physics dice, the ON/OFF puck and the coach. | ![Ultimate Texas Hold'em](docs/screenshots/ultimate-texas-holdem.jpg) **Ultimate Texas Hold'em.** The coach estimates your chance of beating the dealer. |
 | ![Video Poker](docs/screenshots/video-poker.jpg) **Video Poker.** The coach checks all 32 possible holds and highlights the best one. | ![Sic Bo](docs/screenshots/sic-bo.jpg) **Sic Bo.** Three dice under a glass dome. Hover any box for its payout and house edge. |
-| ![Live poker room](docs/screenshots/poker-room.jpg) **Live poker room.** Real players at one table, with computer players filling empty seats. | ![Login](docs/screenshots/login.jpg) **Sign-in.** *(Screenshot predates the Sign up tab.)* |
+| ![Live poker room](docs/screenshots/poker-room.jpg) **Live poker room.** Real players at one table, computer players filling empty seats, and a coach comparing your equity with the pot odds. | ![Sign up](docs/screenshots/login.jpg) **Sign up.** Anyone can join (up to the daily cap), or use an invite code. |
 
 ## Games
 
@@ -180,6 +180,8 @@ Phones and tablets get a separate **mobile app** at the same address, picked aut
 - **Every game is on mobile**, each with its own phone layout: Blackjack and Spanish 21; European and American Roulette (vertical board under a spinning wheel); the four slot machines; three video poker games with the best-hold coach; Baccarat and Mini Baccarat; Craps; Three Card Poker, Ultimate Texas Hold'em, Let It Ride, Caribbean Stud, Casino War and Pai Gow (tap two cards for the low hand, or use House way); Sic Bo, Big Six and Keno; the live tables (Blackjack, Roulette, Baccarat and Craps with other players, a countdown and a Ready button); the three Hold'em rooms; and private challenges (heads-up Hold'em and the High-Card Duel, from More → Challenge a player).
 - Tap a betting spot to add the selected chip; press and hold to take a chip off.
 - Switch versions any time: **More → Switch to the desktop version** on mobile, or **📱 Mobile version** above the desktop game list.
+
+![The mobile app: lobby, roulette and blackjack on a phone](docs/screenshots/mobile.jpg)
 
 The mobile code lives in `src/m/`; drawings shared by both versions (cards, chips, tile art) are in `src/art/`.
 
