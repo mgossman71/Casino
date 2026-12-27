@@ -14,6 +14,8 @@ import { BlackjackView } from './blackjack';
 import { RouletteView } from './roulette';
 import { legacyPage, mountLegacy } from './legacy';
 import { CardStrip } from './cardstrip';
+import { Entrance } from './entrance';
+import { FloorMap } from './floormap';
 import type { Engine } from '../core/engine';
 import type { Ctx, Shell } from '../games/shell';
 import { ThreeCardPoker } from '../games/threecard/game';
@@ -74,6 +76,8 @@ const main = el('div', '', '', app); main.style.cssText = 'flex:1;min-height:0;d
 let view: GameView | null = null; let stage: Stage | null = null;
 let legacy: ReturnType<typeof mountLegacy> | null = null;
 let strip: CardStrip | null = null;
+let entrance: Entrance | null = null;
+let floor: FloorMap | null = null;
 let currentHash = location.hash;
 let leavingForRoute = false;
 addEventListener('pointerdown', () => audio.start(), { once: true });
@@ -112,12 +116,25 @@ const LEGACY: Record<string, { title: string; make: (ctx: Ctx) => Shell }> = {
 };
 const NATIVE = ['blackjack', 'spanish21', 'roulette', 'roulette-us'];
 
-function go(to: string) { location.hash = to === 'lobby' ? '' : `#/play/${to}`; }
+const lobbyView = () => (localStorage.getItem('gf.view') === 'tiles' ? 'tiles' : 'floor');
+function go(to: string) {
+  if (to === 'lobby') to = lobbyView();
+  location.hash = to === 'entrance' ? '' : to === 'floor' || to === 'tiles' ? `#/${to}` : `#/play/${to}`;
+}
+/** Toggle between the floor map and the tile list. */
+function viewSwitch(active: 'floor' | 'tiles') {
+  const bar = el('div', 'viewswitch', `<div class="seg"><button data-v="floor" class="${active === 'floor' ? 'on' : ''}">▦ Floor map</button><button data-v="tiles" class="${active === 'tiles' ? 'on' : ''}">☷ Game list</button></div><button class="btn2 small-out">⟵ Palace entrance</button>`, main);
+  bar.querySelectorAll<HTMLButtonElement>('[data-v]').forEach((b) => b.addEventListener('click', () => { localStorage.setItem('gf.view', b.dataset.v!); go(b.dataset.v!); }));
+  bar.querySelector('.small-out')!.addEventListener('click', () => go('entrance'));
+}
 function teardown() {
   view?.dispose(); view = null;
   strip?.dispose(); strip = null;
   legacy?.dispose(); legacy = null;
   if (stage) { stage.renderer.setAnimationLoop(null); stage.renderer.dispose(); stage = null; }
+  entrance?.dispose(); entrance = null;
+  floor?.dispose(); floor = null;
+  document.body.classList.remove('entrance-mode');
   main.innerHTML = '';
 }
 async function route() {
@@ -133,8 +150,22 @@ async function route() {
   currentHash = location.hash;
   teardown();
   const id = /^#\/play\/([\w-]+)/.exec(location.hash)?.[1];
+  if (!location.hash || location.hash === '#' || location.hash === '#/') {
+    // palace entrance with the fountain show
+    document.body.classList.add('entrance-mode');
+    const host = el('div', 'entrance-host', '', main);
+    entrance = new Entrance(host, () => go(lobbyView()));
+    return;
+  }
+  if (location.hash === '#/floor') {
+    bg.className = 'lobby'; viewSwitch('floor');
+    const host = el('div', 'floorhost', '', main);
+    floor = new FloorMap(host, (g) => go(g));
+    if (import.meta.env.DEV || localStorage.getItem('gf.debug') === '1') (window as unknown as Record<string, unknown>).__floor = floor;
+    return;
+  }
   if (!id || (!NATIVE.includes(id) && !LEGACY[id])) {
-    bg.className = 'lobby';
+    bg.className = 'lobby'; viewSwitch('tiles');
     lobby(main, (g) => go(g), () => hud.onlineList());
     return;
   }
