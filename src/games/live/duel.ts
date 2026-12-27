@@ -17,6 +17,7 @@ export class DuelTable extends Shell {
   constructor(ctx: Ctx, at: THREE.Vector3, rotY = 0) {
     super(ctx, at, rotY);
     this.spots = [];
+    this.group.userData.cardZones = [{ name: 'Opponent', test: (_x: number, z: number) => z < 0 }, { name: 'You', test: () => true }];
     buildOval(this, { L: 1.8, W: 1.0, color: '#3a1060', sign: 'PRIVATE DUEL TABLE', signSub: 'Challenge a player to play here', stools: [0], dealer: false });
     this.opp = new Dealer('#c08860', '#222'); this.opp.group.visible = false; // not added: no people models
     this.updaters.push((_d, t) => this.opp.idle(t));

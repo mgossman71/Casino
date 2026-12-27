@@ -29,6 +29,8 @@ Built with Three.js, TypeScript and Vite, with a Node (Fastify + WebSocket) serv
 
 **How to play:** choose a chip, then click a spot on the felt to bet (right-click removes a chip). Drag to look around the table, scroll to zoom, and press **Recenter** to snap back.
 
+**Card panel:** every card game shows the face-up cards in a large, flat panel in the corner of the table, labeled **Dealer**, **Board**, **You** (or **Player**/**Banker** in baccarat), so you never have to zoom in to read a card. Use **Hide cards** / **Show cards** to toggle it.
+
 **On phones and tablets:** tap to bet, **long-press** to remove a chip, drag to look and **pinch** to zoom. Tap a spot on the felt to see the coach's explanation. The header collapses into a ☰ menu, and the controls stack below the table. Turning the phone sideways gives the table the most room.
 
 ## The coach

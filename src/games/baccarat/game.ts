@@ -31,6 +31,7 @@ export class Baccarat extends Shell {
     super(ctx, at, rotY);
     this.id = mini ? 'minibac' : 'baccarat'; this.name = mini ? 'Mini Baccarat' : 'Baccarat';
     this.limits = mini ? { min: 10, max: 5000 } : { min: 25, max: 10000 };
+    this.group.userData.cardZones = [{ name: 'Player', test: (x: number) => x < 0 }, { name: 'Banker', test: () => true }];
     if (mini) {
       this.spots = [
         { id: 'tie', x: 0, z: 0.64, w: 0.2, h: 0.08, label: 'TIE 8:1', explain: EXPL.tie, warn: WARN.tie, name: 'Tie' },

@@ -13,6 +13,7 @@ import { GameView } from './gameview';
 import { BlackjackView } from './blackjack';
 import { RouletteView } from './roulette';
 import { legacyPage, mountLegacy } from './legacy';
+import { CardStrip } from './cardstrip';
 import type { Engine } from '../core/engine';
 import type { Ctx, Shell } from '../games/shell';
 import { ThreeCardPoker } from '../games/threecard/game';
@@ -72,6 +73,7 @@ rt.on('toast', (m) => { if (!legacy) toast2(String(m.msg).replace(/[<>&]/g, ''))
 const main = el('div', '', '', app); main.style.cssText = 'flex:1;min-height:0;display:flex;flex-direction:column';
 let view: GameView | null = null; let stage: Stage | null = null;
 let legacy: ReturnType<typeof mountLegacy> | null = null;
+let strip: CardStrip | null = null;
 let currentHash = location.hash;
 let leavingForRoute = false;
 addEventListener('pointerdown', () => audio.start(), { once: true });
@@ -113,6 +115,7 @@ const NATIVE = ['blackjack', 'spanish21', 'roulette', 'roulette-us'];
 function go(to: string) { location.hash = to === 'lobby' ? '' : `#/play/${to}`; }
 function teardown() {
   view?.dispose(); view = null;
+  strip?.dispose(); strip = null;
   legacy?.dispose(); legacy = null;
   if (stage) { stage.renderer.setAnimationLoop(null); stage.renderer.dispose(); stage = null; }
   main.innerHTML = '';
@@ -151,6 +154,7 @@ async function route() {
     const mine = mountLegacy(stage, page, bank, rt, def.make, () => { if (legacy === mine && !leavingForRoute) { legacy = null; go('lobby'); } });
     legacy = mine;
   }
+  if (stage) strip = new CardStrip(stage, stage.host);
   if (import.meta.env.DEV || localStorage.getItem('gf.debug') === '1') (window as unknown as Record<string, unknown>).__v2 = { view, stage, legacy };
 }
 let routing: Promise<void> = Promise.resolve();

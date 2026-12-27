@@ -23,6 +23,7 @@ export class LetItRide extends Shell {
       { id: 'b2', x: 0, z: 0.9, w: 0.12, h: 0.12, shape: 'circle', label: '2', explain: ex('2') },
       { id: 'b3', x: 0.14, z: 0.9, w: 0.12, h: 0.12, shape: 'circle', label: '$', explain: '<b>$ bet</b>: this bet always stays in action. Place your chips here.' },
     ];
+    this.group.userData.cardZones = [{ name: 'Community', test: (_x: number, z: number) => z < 0.48 }, { name: 'You', test: () => true }];
     buildHalfRound(this, { color: '#123d72', title: 'LET IT RIDE', sub: 'Pair of tens or better pays', sign: 'LET IT RIDE', signSub: '$5 – $1,000' });
   }
   seat() { return hrSeat(); }

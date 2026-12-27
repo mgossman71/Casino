@@ -29,6 +29,7 @@ export class UltimateTexas extends Shell {
       { id: 'blind', x: 0.08, z: 0.83, w: 0.12, h: 0.12, shape: 'circle', label: 'BLIND', explain: '<b>Blind</b>: always equal to the Ante. Pays a bonus when you win with a straight or better.' },
       { id: 'play', x: 0, z: 1.0, w: 0.16, h: 0.1, label: 'PLAY', explain: '<b>Play</b>: your one bet this hand: 4× or 3× before the flop, 2× after the flop, or 1× on the river. Pays 1:1.' },
     ];
+    this.group.userData.cardZones = [{ name: 'Dealer', test: (_x: number, z: number) => z < 0.35 }, { name: 'Board', test: (_x: number, z: number) => z < 0.53 }, { name: 'You', test: () => true }];
     buildHalfRound(this, { color: '#0d5a34', title: "ULTIMATE TEXAS HOLD'EM", sub: 'Dealer must have pair or better to open', sign: "ULTIMATE HOLD'EM", signSub: '$5 – $1,000' });
   }
   seat() { return hrSeat(); }
