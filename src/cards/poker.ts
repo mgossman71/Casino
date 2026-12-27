@@ -34,6 +34,7 @@ export const catName = (score: number) => CAT[category(score)];
 
 /** Best 5-card score from 5-7 cards, plus the cards used. */
 export function best5(cards: Card[]): { score: number; hand: Card[] } {
+  if (cards.length < 5) throw new Error(`best5 needs at least 5 cards (got ${cards.length})`);
   let best = -1, hand: Card[] = cards;
   for (const h of combos(cards, 5)) { const sc = eval5(h); if (sc > best) { best = sc; hand = h; } }
   return { score: best, hand };

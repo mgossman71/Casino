@@ -2,7 +2,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify';
 import type { WebSocket } from 'ws';
 import type { UserRow } from './db';
 import { rooms } from './rooms';
-import { handleChallenge } from './challenges';
+import { handleChallenge, dropChallengesFrom } from './challenges';
 
 export interface Client { ws: WebSocket; user: UserRow; joined: Set<string> }
 export const clients = new Set<Client>();
@@ -17,7 +17,7 @@ export function registerRealtime(app: FastifyInstance, currentUser: (req: Fastif
     const user = currentUser(req);
     const origin = req.headers.origin;
     const allowed = process.env.ALLOWED_ORIGIN?.trim();
-    if (origin && allowed && origin !== allowed) {
+    if (allowed && origin !== allowed) {
       app.log.warn(`WebSocket rejected: origin "${origin}" does not match ALLOWED_ORIGIN "${allowed}". Fix ALLOWED_ORIGIN in .env (or leave it empty).`);
       socket.close(4003, 'origin not allowed'); return;
     }
@@ -44,6 +44,7 @@ export function registerRealtime(app: FastifyInstance, currentUser: (req: Fastif
     });
     socket.on('close', () => {
       clients.delete(c);
+      dropChallengesFrom(c.user.id);
       for (const id of c.joined) { const r = rooms.get(id); r?.leave(c); cleanup(id); }
       presence();
     });

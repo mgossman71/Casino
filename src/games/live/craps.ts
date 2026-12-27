@@ -16,6 +16,7 @@ export class LiveCraps extends Craps {
     this.rulesHtml = '<h4>Live table</h4><p>Everyone at this table bets on the same dice. One seated player is the <b>shooter</b>; the dice pass to the next player after a seven-out. Dice are rolled 12 seconds after betting opens, or as soon as everyone presses <b>Ready</b>. The server rolls the dice.</p>' + this.rulesHtml;
   }
   protected onOpen() { this.link.open(); this.link.timer = setInterval(() => this.setStatus(this.link.status(this.shooterText())), 500); this.controls(); }
+  protected release() { this.link?.close(); }
   protected leave() { this.link.close(); this.close(); this.onLeave?.(); }
   private shooterText() { const s = this.link.st; const sh = s?.players.find((p) => p.seat === s.shooter); return sh ? `Shooter: <b>${esc(sh.name)}${sh.me ? ' (you)' : ''}</b>` : ''; }
   protected controls() {

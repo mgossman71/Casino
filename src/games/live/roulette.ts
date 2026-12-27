@@ -15,6 +15,7 @@ export class LiveRoulette extends Roulette {
     this.rulesHtml = '<h4>Live table</h4><p>This is a <b>shared table</b>: everyone seated bets on the same spin. Betting stays open for 20 seconds after the first bet, or until everyone presses <b>Ready</b>. The server spins the wheel and pays every player.</p>' + this.rulesHtml;
   }
   protected onOpen() { this.link.open(); this.link.timer = setInterval(() => this.setStatus(this.link.status()), 500); this.controls(); }
+  protected release() { this.link?.close(); }
   protected leave() { if (!this.link.canBet() && Object.keys(this.bets).length) return toast('Wait for this spin to finish.'); this.link.close(); this.close(); this.onLeave?.(); }
   protected betting() { this.controls(); }
   private controls() {

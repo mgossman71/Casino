@@ -1,4 +1,4 @@
-import { Bankroll, STARTING_BANKROLL } from '../bank/bankroll';
+import { Bankroll, STARTING_BANKROLL, MARKER_BELOW } from '../bank/bankroll';
 import { api } from '../net/api';
 import { esc } from './auth';
 import { el } from '../coach/coach';
@@ -90,8 +90,8 @@ export class Hud {
     const m = modal('Cashier Cage', `
       <p>Your bankroll: <b class="big">${fmt(this.bank.cash)}</b></p>
       <p>All chips are play money. Your bankroll is stored on the casino server under your account, so it follows you to any device.</p>
-      <h4>Take a marker</h4><p>A marker is casino credit. Running low? Take a free ${fmt(STARTING_BANKROLL)} marker. Markers count against your score on the leaderboard.</p>
-      <button class="btn gold" id="c-marker">Take ${fmt(STARTING_BANKROLL)} marker</button>`);
+      <h4>Take a marker</h4><p>A marker is casino credit. When your bankroll drops below ${fmt(MARKER_BELOW)}, you can take a free ${fmt(STARTING_BANKROLL)} marker. Markers count against your score on the leaderboard.</p>
+      <button class="btn gold" id="c-marker" ${this.bank.canTakeMarker() ? '' : 'disabled'}>Take ${fmt(STARTING_BANKROLL)} marker</button>${this.bank.canTakeMarker() ? '' : `<p class="muted">Available when your bankroll is under ${fmt(MARKER_BELOW)}.</p>`}`);
     m.querySelector('#c-marker')!.addEventListener('click', () => { this.bank.takeMarker(); audio.chip(5); m.remove(); toast(`Marker issued: +${fmt(STARTING_BANKROLL)}`); });
   }
 

@@ -44,6 +44,7 @@ export class LiveBlackjack extends Shell {
     this.link.open(); this.link.timer = setInterval(() => this.setStatus(this.link.status(this.turnText())), 500);
     this.controls();
   }
+  protected release() { this.link?.close(); }
   protected leave() { if (this.link.st && !this.link.canBet() && this.link.st.hands[this.mySeat()]) return toast('Finish this hand first.'); this.link.close(); this.close(); this.onLeave?.(); }
   private turnText() { const s = this.link.st; if (!s?.turn) return ''; const p = s.players.find((x) => x.seat === s.turn!.seat); return p ? (p.me ? '<b>Your turn</b>' : `${esc(p.name)} is playing`) : ''; }
   async placeChip(id: string, amount: number) {
@@ -125,4 +126,3 @@ export class LiveBlackjack extends Shell {
   }
   private lastResultRound = -1;
 }
-void makeStack;

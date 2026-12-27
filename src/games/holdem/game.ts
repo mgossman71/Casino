@@ -60,12 +60,13 @@ export class HoldemRoom extends Shell {
     this.rt.send({ t: 'join', room: this.roomId });
     this.timer = setInterval(() => this.renderStatus(), 500);
   }
-  protected leave() {
+  protected release() {
+    if (!this.unsub.length && !this.timer) return;
     if (this.st && this.st.me >= 0) this.send('stand');
     this.rt.send({ t: 'leave', room: this.roomId });
-    this.unsub.forEach((u) => u()); this.unsub = []; clearInterval(this.timer);
-    this.close(); this.onLeave?.();
+    this.unsub.forEach((u) => u()); this.unsub = []; clearInterval(this.timer); this.timer = undefined;
   }
+  protected leave() { this.close(); this.onLeave?.(); }
   private vis(serverSeat: number) { return (serverSeat - this.offset + POS.length) % POS.length; }
   private seatPos(serverSeat: number, scale = 0.8) { const [x, z] = POS[this.vis(serverSeat)]; return new THREE.Vector3(x * scale, this.top, z * scale); }
 
@@ -177,4 +178,3 @@ export class HoldemRoom extends Shell {
     else this.setStatus(s.handOn ? '' : s.lastResult ? esc(s.lastResult) : s.me >= 0 ? 'Next hand starting soon…' : '');
   }
 }
-void makeCard;

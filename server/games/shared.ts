@@ -3,14 +3,14 @@ import type { Client } from '../realtime';
 import { debit, credit } from '../bank';
 import { allBets, settle as settleRoulette, Variant, EU_WHEEL, US_WHEEL } from '../../src/games/roulette/rules';
 import { playCoup, settleBac } from '../../src/games/baccarat/rules';
-import { CrapsTable, MAX_ODDS, TRUE_ODDS } from '../../src/games/craps/rules';
+import { CrapsTable } from '../../src/games/craps/rules';
 import { Shoe, Card } from '../../src/cards/deck';
 import { handTotal, isBlackjack, isPair, cardValue } from '../../src/games/blackjack/rules';
 import { randInt } from '../../src/rng';
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const SEATS = 7;
-interface Player { userId: number; name: string; seat: number; bets: Record<string, number>; ready: boolean; last?: { net: number; returned: Record<string, number> } }
+interface Player { userId: number; name: string; seat: number; bets: Record<string, number>; ready: boolean; leaving?: boolean; last?: { net: number; returned: Record<string, number> } }
 
 /**
  * Shared house table: players place bets during a timed betting window; the server resolves one
@@ -81,8 +81,7 @@ export abstract class RoundRoom extends Room {
   protected removePlayer(p: Player) {
     // bets already placed stay in action this round if it has started; otherwise refund
     if (this.phase === 'idle' || this.phase === 'betting') { const t = Object.entries(p.bets).filter(([id]) => this.canRemove(id, p)).reduce((a, [, v]) => a + v, 0); if (t) credit(p.userId, t, this.game, 'push', 'left table'); for (const id of Object.keys(p.bets)) if (this.canRemove(id, p)) delete p.bets[id]; }
-    if (Object.keys(p.bets).length && this.phase !== 'idle' && this.phase !== 'betting') (p as Player & { leaving?: boolean }).leaving = true;
-    else if (Object.keys(p.bets).length) (p as Player & { leaving?: boolean }).leaving = true;
+    if (Object.keys(p.bets).length) p.leaving = true;
     else this.players.delete(p.userId);
     this.event({ e: 'stand', name: p.name }); this.sync();
   }
@@ -93,21 +92,40 @@ export abstract class RoundRoom extends Room {
     clearTimeout(this.timer); this.timer = setTimeout(() => void this.run(), this.betWindow);
   }
   private checkAllReady() {
-    const seated = [...this.players.values()].filter((p) => !(p as Player & { leaving?: boolean }).leaving);
+    const seated = this.active();
     if (seated.length && seated.every((p) => p.ready) && seated.some((p) => Object.keys(p.bets).length)) { clearTimeout(this.timer); void this.run(); }
   }
+  /** Players still at the table (not waiting for leftover bets to settle after leaving). */
+  protected active() { return [...this.players.values()].filter((p) => !p.leaving); }
   private async run() {
     if (this.phase !== 'betting') return;
+    // table minimum: refund anyone whose total bet this round is below it
+    if (this.minTotal > 1) for (const p of this.players.values()) {
+      const t = Object.values(p.bets).reduce((a, b) => a + b, 0);
+      if (t > 0 && t < this.minTotal) { credit(p.userId, t, this.game, 'push', 'below table minimum'); p.bets = {}; this.toUser(p.userId, { t: 'toast', msg: `Table minimum is $${this.minTotal}. Your bet was returned.` }); }
+    }
+    if (![...this.players.values()].some((p) => Object.keys(p.bets).length)) { this.phase = 'idle'; this.sync(); return; }
     this.phase = 'playing'; this.round++; this.sync();
-    try { await this.resolve(); } catch (e) { console.error(e); }
+    try { await this.resolve(); } catch (e) { this.onError(e); }
     this.phase = 'results'; this.sync();
     await sleep(6000);
-    for (const p of [...this.players.values()]) { if ((p as Player & { leaving?: boolean }).leaving && !Object.keys(p.bets).length) this.players.delete(p.userId); p.last = undefined; }
+    for (const p of [...this.players.values()]) {
+      if (p.leaving) {
+        // a player who left gets back every bet that may be taken down; only contract bets stay until they resolve
+        let t = 0; for (const [id, v] of Object.entries(p.bets)) if (this.canRemove(id, p)) { t += v; delete p.bets[id]; }
+        if (t) credit(p.userId, t, this.game, 'push', 'left table');
+        if (!Object.keys(p.bets).length) this.players.delete(p.userId);
+      }
+      p.last = undefined;
+    }
     this.afterRound();
     this.phase = 'idle'; this.sync();
     if ([...this.players.values()].some((p) => Object.keys(p.bets).length)) { this.openBetting(); this.sync(); }
   }
   protected afterRound() {}
+  /** Set by the server so room errors go to its logger. */
+  static log: (e: unknown) => void = () => {};
+  protected onError(e: unknown) { RoundRoom.log(e); }
   /** Pay a player: returned = total returned per bet id (stake+win). Clears paid/lost bets except `keep`. */
   protected payout(p: Player, returned: Record<string, number>, keep: (id: string) => boolean = () => false) {
     let stake = 0, paid = 0;
@@ -177,7 +195,7 @@ export class LiveCrapsRoom extends RoundRoom {
   protected canRemove(id: string) { return !((id === 'pass' && this.point) || /^(come|dcome)\d+$/.test(id)); }
   publicState() { return { point: this.point, dice: this.dice, shooter: this.shooter, lastRoll: this.phase === 'results' || this.phase === 'playing' ? this.lastRoll : null }; }
   async resolve() {
-    const seats = [...this.players.values()].map((p) => p.seat).sort((a, b) => a - b);
+    const seats = this.active().map((p) => p.seat).sort((a, b) => a - b);
     if (!seats.includes(this.shooter)) this.shooter = seats[0] ?? -1;
     const d: [number, number] = [1 + randInt(6), 1 + randInt(6)];
     this.dice = d;
@@ -203,10 +221,6 @@ export class LiveCrapsRoom extends RoundRoom {
     this.sync(); await sleep(3500);
     this.history.push(d[0] + d[1]);
     if (sevenOut) { const i = seats.indexOf(this.shooter); this.shooter = seats[(i + 1) % seats.length] ?? -1; this.event({ e: 'shooter' }); }
-  }
-  protected afterRound() {
-    // standing bets (pass line with a point, come points, place bets...) keep the game going
-    void MAX_ODDS; void TRUE_ODDS;
   }
 }
 

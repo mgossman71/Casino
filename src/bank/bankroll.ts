@@ -1,6 +1,7 @@
 import { api, Me } from '../net/api';
 
 export const STARTING_BANKROLL = 10_000;
+export const MARKER_BELOW = 500;
 type Listener = (b: Bankroll) => void;
 interface Op { op: 'bet' | 'pay' | 'marker'; game?: string; amount?: number; kind?: string; note?: string }
 
@@ -14,13 +15,14 @@ export class Bankroll {
   private queue: Op[] = [];
   private flushing = false;
   private listeners: Listener[] = [];
-  private prefs: { coach: Record<string, boolean>; tutorialsDone: Record<string, boolean> };
+  prefs: { coach: Record<string, boolean>; tutorialsDone: Record<string, boolean> };
   private prefTimer?: ReturnType<typeof setTimeout>;
   onError?: (msg: string) => void;
 
   constructor(public me: Me) {
     this._cash = me.cash; this._markers = me.markers;
-    this.prefs = { coach: me.prefs.coach ?? {}, tutorialsDone: me.prefs.tutorialsDone ?? {} };
+    const p = (me.prefs && typeof me.prefs === 'object' ? me.prefs : {}) as Partial<Bankroll['prefs']>;
+    this.prefs = { coach: p.coach && typeof p.coach === 'object' ? p.coach : {}, tutorialsDone: p.tutorialsDone && typeof p.tutorialsDone === 'object' ? p.tutorialsDone : {} };
   }
   get cash() { return this._cash; }
   get markers() { return this._markers; }
@@ -39,7 +41,9 @@ export class Bankroll {
     this._cash = Math.round((this._cash + amount) * 100) / 100;
     this.push({ op: 'pay', game, amount, kind, note });
   }
-  takeMarker(amount = STARTING_BANKROLL) { this._cash += amount; this._markers += amount; this.push({ op: 'marker' }); }
+  /** Markers are only issued when the bankroll is nearly empty (the server enforces this too). */
+  canTakeMarker() { return this._cash < MARKER_BELOW; }
+  takeMarker(amount = STARTING_BANKROLL) { if (!this.canTakeMarker()) return; this._cash += amount; this._markers += amount; this.push({ op: 'marker' }); }
   /** Apply a balance pushed by the server (e.g. from a multiplayer table). */
   setFromServer(cash: number) { if (!this.queue.length && !this.flushing) { this._cash = cash; this.emit(); } }
 

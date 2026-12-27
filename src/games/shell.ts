@@ -61,34 +61,14 @@ export abstract class Shell {
   addDealer(_pos = new THREE.Vector3(0, 0, -0.42), _rotY = 0) {
     return; // no people models: the dealer's work is shown by cards and chips moving
   }
-  private _unusedDealer(pos = new THREE.Vector3(0, 0, -0.42), rotY = 0) {
-    const tones = ['#d4a07a', '#8d5a3b', '#e2b896', '#5a3a28', '#c08860'];
-    this.dealer = new Dealer(tones[Math.floor(Math.random() * tones.length)], Math.random() < 0.5 ? '#1a0e08' : '#3a2a1a');
-    this.dealer.group.position.copy(pos); this.dealer.group.rotation.y = rotY; this.group.add(this.dealer.group);
-  }
   addTray(pos = this.trayPos, rotY = 0) { const t = chipTray(); t.position.copy(pos); t.rotation.y = rotY; this.group.add(t); }
   addShoe(pos = this.shoePos) { const s = cardShoe(); s.position.copy(pos); s.rotation.y = -0.5; this.group.add(s); }
   /** Register an overhead light anchor; a shared light pool lights the nearest tables. */
   lightAnchors: THREE.Vector3[] = [];
   addLight(x = 0, z = 0.7, _intensity = 7, _castShadow = true) { this.lightAnchors.push(new THREE.Vector3(x, this.top, z)); }
   addSign(_text: string, _sub: string, _pos: THREE.Vector3, _w = 0.9, _twoSided = false) { return; }
-  private _unusedSign(text: string, sub: string, pos: THREE.Vector3, w = 0.9, twoSided = false) {
-    const s = sign(text, sub, w); s.position.copy(pos); this.group.add(s);
-    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, pos.y - 0.1, 8), mats.brass); pole.position.set(pos.x, (pos.y - 0.1) / 2, pos.z - 0.03); this.group.add(pole);
-    if (twoSided) { const b = s.clone(); b.rotation.y = Math.PI; b.position.z -= 0.01; this.group.add(b); }
-  }
   addStoolsArc(_n = 7, _radius = 1.75, _skip = -1) { return; }
-  private _unusedStools(n = 7, radius = 1.75, skip = -1) {
-    for (let i = 0; i < n; i++) {
-      if (i === skip) continue;
-      const a = Math.PI * (0.22 + (i / (n - 1)) * 0.56);
-      const s = stool(); s.position.set(Math.cos(a) * radius, 0, Math.sin(a) * radius); s.lookAt(0, 0, 0); s.rotateY(Math.PI); this.group.add(s);
-    }
-  }
   addStoolsLine(_xs: number[], _z: number, _facing: 1 | -1) { return; }
-  private _unusedStoolLine(xs: number[], z: number, facing: 1 | -1) {
-    for (const x of xs) { const s = stool(); s.position.set(x, 0, z); s.rotation.y = facing > 0 ? 0 : Math.PI; this.group.add(s); }
-  }
   /** Create invisible hit areas for spots (rotated with the felt). */
   buildSpots(y = this.top) {
     for (const s of this.spots) {
@@ -141,7 +121,9 @@ export abstract class Shell {
     this.close(); this.onLeave?.();
   }
   protected hasLiveBets() { return Object.keys(this.bets).length > 0; }
-  close() { this.active = false; this.ui?.remove(); this.labelsEl?.remove(); this.coach.clearHint(); this.coach.explain(null); }
+  /** Release network subscriptions/timers; runs on every close, including a forced leave mid-round. */
+  protected release() {}
+  close() { this.release(); this.active = false; this.ui?.remove(); this.labelsEl?.remove(); this.coach.clearHint(); this.coach.explain(null); }
   protected startTutorial() {
     if (this.busy) return toast('Wait for this round to finish.');
     this.coach.setEnabled(true); this.bank.setCoach(this.id, true);

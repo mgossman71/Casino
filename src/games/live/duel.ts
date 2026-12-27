@@ -35,7 +35,8 @@ export class DuelTable extends Shell {
     this.unsub.push(this.rt.on('toast', (m) => toast(esc(String(m.msg)))));
     this.rt.send({ t: 'join', room: this.roomId });
   }
-  protected leave() { this.rt.send({ t: 'leave', room: this.roomId }); this.unsub.forEach((u) => u()); this.unsub = []; this.close(); this.onLeave?.(); }
+  protected release() { if (!this.unsub.length) return; this.rt.send({ t: 'leave', room: this.roomId }); this.unsub.forEach((u) => u()); this.unsub = []; }
+  protected leave() { this.close(); this.onLeave?.(); }
   private async onState(s: DS) {
     this.st = s;
     this.setLabel('opp', new THREE.Vector3(0, this.top, -0.42), `${esc(s.opp)}${s.oppReady ? ' ✓ ready' : ''}<br>Score ${s.oppScore}`, '');

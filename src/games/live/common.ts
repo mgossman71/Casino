@@ -20,7 +20,8 @@ export class LiveLink<S extends LiveBase> {
     this.rt.send({ t: 'join', room: this.room });
     this.send('sit');
   }
-  close() { this.send('stand'); this.rt.send({ t: 'leave', room: this.room }); this.unsub.forEach((u) => u()); this.unsub = []; clearInterval(this.timer); this.clearOthers(); }
+  private closed = false;
+  close() { if (this.closed) return; this.closed = true; this.send('stand'); this.rt.send({ t: 'leave', room: this.room }); this.unsub.forEach((u) => u()); this.unsub = []; clearInterval(this.timer); this.clearOthers(); }
   send(a: string, extra: Record<string, unknown> = {}) { this.rt.send({ t: 'r', room: this.room, a, ...extra }); }
   get me() { return this.st?.players.find((p) => p.me); }
   secondsLeft() { if (!this.st) return 0; return Math.max(0, Math.ceil((this.st.deadline - (Date.now() - this.skew)) / 1000)); }

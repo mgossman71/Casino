@@ -84,6 +84,7 @@ Open **http://localhost:8080**. HTTP and WebSocket share port 8080.
 | `ADMIN_USERNAME`, `ADMIN_PASSWORD` | Backup admin account, re-applied on every start (optional) |
 | `DEFAULT_INVITES` | Invites each new member gets (default 3) |
 | `INVITE_DAYS` | How long an invite link stays valid (default 7 days) |
+| `TRUST_PROXY` | Optional. Which reverse proxies may tell the server a visitor's real IP and https status. Default: proxies on this machine or a private network (nginx, Caddy, Docker), so internet visitors can't fake their IP. Set a comma-separated list of addresses/CIDRs, or `true`/`false` |
 | `ALLOWED_ORIGIN` | Optional. The exact address players use to open the site, e.g. `https://casino.yourdomain.com`. Leave empty to allow any address. **Read the warning below** |
 | `COOKIE_SECURE` | `1` only when the site is served over **https**; `0` for plain `http://`. Cookies are also marked Secure automatically when the proxy sends `X-Forwarded-Proto: https` |
 
@@ -152,3 +153,8 @@ npm run build                                                           # type-c
 | Cinzel and EB Garamond fonts (`public/fonts/`) | [Google Fonts](https://github.com/google/fonts) | SIL Open Font License |
 
 Cards, chips, table layouts and the roulette wheel are generated at high resolution in code.
+
+## Fair play
+
+Single-player games run in the browser, so the server checks every result it is sent: a game can only pay out what its bets could really win (each game's top payout, counted over the last 24 hours), bankroll updates are rate-limited, and a free marker is only issued when a bankroll is below $500. Multiplayer tables (poker and the live tables) are dealt entirely by the server. This stops anyone from simply crediting themselves, but a determined player who edits the game in their browser could still influence single-player results, so treat the leaderboard as friendly competition.
+

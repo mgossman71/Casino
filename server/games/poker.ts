@@ -34,10 +34,31 @@ export class PokerRoom extends Room {
   protected onJoin() { this.kick(); }
   /** Persist each human's chips on the table (stack + money in the pot this hand). */
   sync(c?: Client) {
-    if (!c) for (const st of this.seats) if (st && !st.bot) setTableChips(st.userId!, this.id, st.stack + (this.handOn ? st.contributed : 0));
+    if (!c) this.persistChips();
     super.sync(c);
   }
-  protected onLeave(c: Client) { void c; }
+  private lastPersist = 0; private persistTimer?: ReturnType<typeof setTimeout>;
+  /** Checkpoint humans' table chips for crash recovery, at most twice a second. */
+  private persistChips(force = false) {
+    const write = () => { this.lastPersist = Date.now(); this.persistTimer = undefined; for (const st of this.seats) if (st && !st.bot) setTableChips(st.userId!, this.id, st.stack + (this.handOn ? st.contributed : 0)); };
+    if (force) { clearTimeout(this.persistTimer); write(); return; }
+    if (this.persistTimer) return;
+    const wait = 500 - (Date.now() - this.lastPersist);
+    if (wait <= 0) write(); else this.persistTimer = setTimeout(write, wait);
+  }
+  private online(userId: number) { return [...this.members].some((m) => m.user.id === userId); }
+  /** Disconnected players leave the waiting list at once; a seated player is stood up if not back within 30 s. */
+  protected onLeave(c: Client) {
+    const uid = c.user.id;
+    if (this.online(uid)) return;
+    this.waitlist = this.waitlist.filter((w) => w.userId !== uid);
+    setTimeout(() => {
+      if (this.online(uid)) return;
+      const i = this.seats.findIndex((s) => s?.userId === uid);
+      if (i >= 0) this.standUp(i);
+    }, 30_000);
+    this.sync();
+  }
   view(c: Client) {
     const me = this.seats.findIndex((s) => s?.userId === c.user.id);
     const toCall = me >= 0 && this.seats[me] ? Math.max(0, this.betLevel - this.seats[me]!.bet) : 0;
@@ -95,9 +116,9 @@ export class PokerRoom extends Room {
   standUp(i: number) {
     const s = this.seats[i]; if (!s || s.bot) return;
     if (this.handOn && s.inHand && !s.folded) { s.leaving = true; if (this.toAct === i && this.resolveAction) { const r = this.resolveAction; this.resolveAction = undefined; r('fold'); } this.sync(); return; }
+    this.seats[i] = null;
     if (s.stack > 0) credit(s.userId!, s.stack, this.game, 'push', `cash-out ${this.id}`);
-    setTableChips(s.userId!, this.id, 0);
-    this.seats[i] = null; this.event({ e: 'stand', seat: i, name: s.name }); this.sync();
+    this.persistChips(true); setTableChips(s.userId!, this.id, 0); this.event({ e: 'stand', seat: i, name: s.name }); this.sync();
   }
   private humansSeated() { return this.seats.filter((s) => s && !s.bot).length + this.waitlist.length; }
   private kick() { if (!this.loopRunning && this.humansSeated() > 0) void this.loop(); }
@@ -232,8 +253,13 @@ export class PokerRoom extends Room {
     let prev = 0; const msgs: string[] = [];
     for (const lv of levels) {
       const part = this.seats.reduce((a, s) => a + Math.max(0, Math.min(s?.contributed ?? 0, lv) - prev), 0);
-      const elig = live.filter((x) => x.s.contributed >= lv); prev = lv;
-      if (!elig.length || !part) continue;
+      const elig = live.filter((x) => x.s.contributed >= lv); const lo = prev; prev = lv;
+      if (!part) continue;
+      if (!elig.length) {
+        // nobody still in the hand matched this level (an uncalled bet): return it to whoever put it in
+        this.seats.forEach((s) => { if (s) s.stack += Math.max(0, Math.min(s.contributed, lv) - lo); });
+        continue;
+      }
       let winners = elig;
       if (elig.length > 1) { const sc = elig.map((x) => best5([...x.s.hole, ...this.board]).score); const mx = Math.max(...sc); winners = elig.filter((_, k) => sc[k] === mx); }
       const share = Math.floor(part / winners.length);
@@ -245,6 +271,7 @@ export class PokerRoom extends Room {
   }
   /** Server shutdown: refund every human's stack plus whatever they put in the current pot. */
   dispose() {
+    clearTimeout(this.persistTimer);
     this.seats.forEach((s) => {
       if (!s || s.bot) return;
       const amt = s.stack + (this.handOn ? s.contributed : 0);

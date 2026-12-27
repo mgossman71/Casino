@@ -15,6 +15,7 @@ export class LiveBaccarat extends Baccarat {
     this.rulesHtml = '<h4>Live table</h4><p>Everyone at this table bets on the same coup. Betting closes 15 seconds after the first bet, or when everyone presses <b>Ready</b>.</p>' + this.rulesHtml;
   }
   protected onOpen() { this.link.open(); this.link.timer = setInterval(() => this.setStatus(this.link.status()), 500); this.betting(); }
+  protected release() { this.link?.close(); }
   protected leave() { if (!this.link.canBet() && Object.keys(this.bets).length) return toast('Wait for this hand to finish.'); this.link.close(); this.close(); this.onLeave?.(); }
   protected betting() { this.setButtons([{ id: 'clear', label: 'Clear my bets', onClick: () => this.link.send('clear') }, { id: 'deal', label: 'Ready', gold: true, onClick: () => { if (!Object.keys(this.bets).length) return toast('Place a bet first.'); this.link.send('ready'); } }]); }
   async placeChip(id: string, amount: number) {

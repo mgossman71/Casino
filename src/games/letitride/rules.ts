@@ -43,4 +43,3 @@ function hasPaying4(h: Card[]) {
   const v = vals(h); const c = new Map<number, number>(); v.forEach((x) => c.set(x, (c.get(x) ?? 0) + 1));
   return [...c.entries()].some(([r, k]) => k >= 3 || (k === 2 && r >= 10)) || [...c.values()].filter((k) => k === 2).length === 2;
 }
-void straightDraw;

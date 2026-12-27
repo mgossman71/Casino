@@ -9,6 +9,8 @@ import { cashOf } from './bank';
 interface Challenge { id: string; from: { id: number; name: string }; to: { id: number; name: string }; game: 'holdem' | 'duel'; stake: number; expires: number }
 const pending = new Map<string, Challenge>();
 const STAKES: Record<string, number[]> = { holdem: [10, 20, 50, 100], duel: [5, 10, 25, 100, 500] };
+/** A player went offline: forget challenges they sent (once none of their tabs are connected). */
+export function dropChallengesFrom(userId: number) { if (clientsOf(userId).length) return; for (const [id, ch] of pending) if (ch.from.id === userId) pending.delete(id); }
 const toUser = (id: number, msg: unknown) => clientsOf(id).forEach((c) => send(c, msg));
 
 /** Player-vs-player challenges: invite → accept/decline → private room for both. */
