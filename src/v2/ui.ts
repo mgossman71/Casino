@@ -50,7 +50,7 @@ export function lobby(root: HTMLElement, onPick: (id: string) => void, onChallen
   const fb = el('div', 'hero-card', `<div class="hero-art"></div><div class="hero-txt"><span class="badge live"><i></i>LIVE NOW</span><h3>${feat.name}</h3><p>${feat.blurb} Sit with real players at the big table.</p><button class="btn2 gold">Play now</button></div>`, hero);
   fb.addEventListener('click', () => onPick(feat.id));
   const promo = el('div', 'hero-card promo', `<div class="promo-wheel">🎁</div><div class="hero-txt"><span class="badge hot">FREE</span><h3>Daily Bonus &amp; Spin</h3><p>Collect your daily bonus, keep your streak going, and spin the wheel for up to $2,000,000 every day.</p><button class="btn2 gold">Spin now</button></div>`, hero);
-  promo.addEventListener('click', () => (document.querySelector('.rw-gift:not(.hidden)') as HTMLElement | null)?.click() ?? toast2('You already spun today. Come back tomorrow!'));
+  promo.addEventListener('click', () => (document.querySelector('.rw-gift:not(.hidden)') as HTMLElement | null)?.click() ?? toast2('You already spun today. Spins reset at midnight Central time.'));
   const queue: { img: HTMLElement; g: GameInfo }[] = [];
   let i = 0;
   const groups = [...new Set(GAMES.map((g) => g.group))];

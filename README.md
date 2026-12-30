@@ -63,8 +63,8 @@ Every game has a coach. On desktop, Blackjack, Spanish 21 and Roulette have thre
 - **Admin panel.** Admins can add users, reset passwords (there's no email), edit any player's bankroll (**Admin → Edit bankroll**: set an exact amount or use the quick ± buttons; every change is logged and appears on the player's screen right away), promote or demote admins, and disable accounts. There must always be at least one active admin.
 - **Bankroll and settings** are stored on the server, so they follow members to any device.
 - **Cashier.** Members can take a free $2,000,000 marker (casino credit) when their bankroll is under $50,000.
-- **Daily bonus.** The first visit each day pays a login bonus that grows with your streak: $100,000 on day 1 up to $1,000,000 on day 7, then the cycle repeats. Missing a day starts the streak over. The day changes at midnight on the server's clock.
-- **Daily spin.** One free wheel spin a day (the 🎁 button by your bankroll), paying $50,000 to $2,000,000. The server picks the result.
+- **Daily bonus.** The first visit each day pays a login bonus that grows with your streak: $100,000 on day 1 up to $1,000,000 on day 7, then the cycle repeats. Missing a day starts the streak over. The day changes at midnight US Central time (America/Chicago, following daylight saving), the same for every player.
+- **Daily spin.** One free wheel spin a day (the 🎁 button by your bankroll), paying $50,000 to $2,000,000, also resetting at midnight Central time. The server picks the result.
 - **Free refill.** When your bankroll plus table chips drops under $10,000, you can take a free top-up to $250,000, once every 4 hours.
 - **Leaderboard.** Ranks members by lifetime result (bankroll minus the starting $2,000,000 minus markers).
 - **Chips at the poker table** are saved in the database and returned to the member's bankroll if the server stops or crashes.

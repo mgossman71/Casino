@@ -16,7 +16,7 @@ function modal(html: string, width = 560) {
 
 /** Daily login bonus, daily spin and broke-refill. */
 /** Open the daily spin (if available) from anywhere, e.g. a lobby banner. */
-export function openDailySpin() { (document.querySelector('.rw-gift:not(.hidden)') as HTMLElement | null)?.click() ?? toast2('You already spun today. Come back tomorrow!'); }
+export function openDailySpin() { (document.querySelector('.rw-gift:not(.hidden)') as HTMLElement | null)?.click() ?? toast2('You already spun today. Spins reset at midnight Central time.'); }
 
 export function initRewards(bank: Bankroll, before: Element | null = document.querySelector('.topbar .balance')) {
   const gift = el('button', 'rw-gift hidden', '🎁 <span>Daily Spin</span>'); gift.title = 'Your free daily spin';
@@ -33,7 +33,7 @@ export function initRewards(bank: Bankroll, before: Element | null = document.qu
       const d = i + 1, cyc = ((s.nextDay - 1) % s.ladder.length) + 1;
       return `<div class="rw-day ${d < cyc ? 'done' : d === cyc ? 'today' : ''}"><small>DAY ${d}</small><b>${fmt(amt)}</b>${d < cyc ? '<i>✓</i>' : ''}</div>`;
     }).join('');
-    const { p, close } = modal(`<h3>Daily Bonus</h3><p class="coachbody">${s.nextDay > 1 ? `You're on a <b>${s.nextDay}-day streak</b>! ` : ''}Come back every day for bigger rewards. Miss a day and the streak starts over.</p>
+    const { p, close } = modal(`<h3>Daily Bonus</h3><p class="coachbody">${s.nextDay > 1 ? `You're on a <b>${s.nextDay}-day streak</b>! ` : ''}Come back every day for bigger rewards. Miss a day and the streak starts over. Resets at midnight Central time.</p>
       <div class="rw-days">${days}</div><div class="row2"><button class="btn2 gold" data-a="claim">Collect ${fmt(s.nextBonus)}</button></div>`, 640);
     p.querySelector('[data-a=claim]')!.addEventListener('click', async () => {
       try { const r = await api<{ amount: number; cash: number }>('/api/rewards/daily', { method: 'POST', body: {} }); apply(r.cash); toast2(`+${fmt(r.amount)} daily bonus!`); }
@@ -43,7 +43,7 @@ export function initRewards(bank: Bankroll, before: Element | null = document.qu
   }
 
   async function openSpin() {
-    const s = st ?? await refresh(); if (!s?.spinAvailable) { toast2('Your next free spin is tomorrow.'); return; }
+    const s = st ?? await refresh(); if (!s?.spinAvailable) { toast2('Your next free spin is at midnight Central time.'); return; }
     const n = s.wheel.length, seg = 360 / n;
     const cols = ['#7a1f1f', '#1d4d2b', '#1f2f6b', '#6b4a12'];
     const grad = s.wheel.map((_, i) => `${cols[i % cols.length]} ${i * seg}deg ${(i + 1) * seg}deg`).join(',');

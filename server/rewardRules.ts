@@ -8,9 +8,15 @@ export const WHEEL: [number, number][] = [
   [50_000, 30], [100_000, 25], [75_000, 28], [250_000, 10], [150_000, 18], [500_000, 5], [100_000, 25], [2_000_000, 1], [75_000, 28], [1_000_000, 2],
 ];
 
-/** Local calendar day as YYYY-MM-DD. */
-export function dayKey(t: number) { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
-function prevDay(t: number) { const d = new Date(t); d.setDate(d.getDate() - 1); return dayKey(d.getTime()); }
+/** Daily bonus and spin reset at midnight US Central time (follows daylight saving). */
+export const REWARD_TZ = 'America/Chicago';
+const tzFmt = new Intl.DateTimeFormat('en-CA', { timeZone: REWARD_TZ, year: 'numeric', month: '2-digit', day: '2-digit' });
+/** Calendar day in Central time as YYYY-MM-DD. */
+export function dayKey(t: number) { return tzFmt.format(new Date(t)); }
+function prevDay(t: number) {
+  const [y, m, d] = dayKey(t).split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d - 1)).toISOString().slice(0, 10);
+}
 
 export interface RewardState { last_claim_day: string | null; streak: number; last_spin_day: string | null; last_refill_at: number | null }
 export const fresh = (): RewardState => ({ last_claim_day: null, streak: 0, last_spin_day: null, last_refill_at: null });
