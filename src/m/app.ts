@@ -46,7 +46,7 @@ const MOBILE: Record<string, (ctx: GameCtx) => MGame> = {
   'vp-jacks': (c) => mobileVideoPoker(c, 'jacks'), 'vp-deuces': (c) => mobileVideoPoker(c, 'deuces'), 'vp-dbonus': (c) => mobileVideoPoker(c, 'dbonus'),
   baccarat: (c) => mobileBaccarat(c, false), minibac: (c) => mobileBaccarat(c, true),
   craps: (c) => mobileCraps(c),
-  threecard: (c) => mobileThreeCard(c), uth: (c) => mobileUTH(c), letitride: (c) => mobileLetItRide(c), caribbean: (c) => mobileCaribbean(c), war: (c) => mobileWar(c), paigow: (c) => mobilePaiGow(c),
+  threecard: (c) => mobileThreeCard(c), uth: (c) => mobileUTH(c), letitride: (c) => mobileLetItRide(c), caribbean: (c) => mobileCaribbean(c), war: (c) => mobileWar(c), paigow: (c) => mobilePaiGow(c), fortunepaigow: (c) => mobilePaiGow(c, true),
   sicbo: (c) => mobileSicBo(c), bigsix: (c) => mobileBigSix(c), keno: (c) => mobileKeno(c),
   'live-roulette': (c) => liveRoulette(c), 'live-baccarat': (c) => liveBaccarat(c), 'live-craps': (c) => liveCraps(c), 'live-blackjack': (c) => liveBlackjack(c),
   'holdem-5': (c) => mobileHoldem(c, 'poker-500', "Hold'em $250/$500"), 'holdem-10': (c) => mobileHoldem(c, 'poker-1000', "Hold'em $500/$1,000"), 'holdem-25': (c) => mobileHoldem(c, 'poker-2500', "Hold'em $1,250/$2,500"),

@@ -26,7 +26,7 @@ Players arrive at the **House of Gold Lake Resort**: standing at a lakeside prom
 | Group | Games |
 |---|---|
 | Table games | Blackjack, Spanish 21, Baccarat, Mini Baccarat, Casino War |
-| Poker games | Three Card Poker, Ultimate Texas Hold'em, Let It Ride, Caribbean Stud, Fortune Pai Gow Poker (with the Fortune side bet) |
+| Poker games | Three Card Poker, Ultimate Texas Hold'em, Let It Ride, Caribbean Stud, Pai Gow Poker, Fortune Pai Gow Poker (Pai Gow plus the Fortune side bet, up to 8,000:1) |
 | Dice & wheels | European Roulette, American Roulette, Craps, Sic Bo, Big Six Wheel |
 | Machines | Video slots (4 themes, ≈93.5% return), Video Poker (Jacks or Better 9/6, Deuces Wild, Double Bonus), Video Keno |
 | Live with other players | Blackjack, Roulette, Baccarat and Craps shared by everyone seated. The server deals, spins and rolls, and pays every player |

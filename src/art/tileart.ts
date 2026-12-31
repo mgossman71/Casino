@@ -153,6 +153,7 @@ const SPECS: Record<string, Spec> = {
   uth: { theme: 'green', hero: both((g) => ['AS', 'KD', '7C'].forEach((c, i) => drawCard(g, c, 180 + i * 120, 215, 105, 0)), fan(['AH', 'AD'], { y: 390, size: 165 })), chips: [5000] },
   letitride: { theme: 'blue', hero: fan(['TS', 'JS', 'QS', 'KS', 'AS'], { size: 150, spread: 6 }), chips: [1000] },
   caribbean: { theme: 'teal', hero: fan(['8H', '8C', '8D', '8S', 'KH'], { size: 150, spread: 6 }), chips: [5000] },
+  fortunepaigow: { theme: 'purple', hero: fan(['KS', 'QS', 'JS', 'TS', '9S', '8S', '7S'], { size: 120, spread: 5 }), chips: [5000] },
   paigow: { theme: 'red', hero: fan(['AH', 'AC', 'KD', 'KS', '9H', '9D', '2C'], { size: 120, spread: 5 }), chips: [1000] },
   roulette: { theme: 'red', hero: wheel('eu'), chips: [5000, 1000] },
   'roulette-us': { theme: 'green', hero: wheel('us'), chips: [500, 1000] },

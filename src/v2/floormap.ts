@@ -187,7 +187,8 @@ export class FloorMap {
     this.add('blackjack', bj(false), -18, -10); this.add('spanish21', bj(true), -12.5, -10);
     this.add('threecard', hr('THREE CARD POKER', '#5e1020'), -7, -10); this.add('uth', hr("ULTIMATE HOLD'EM", '#0d5a34'), -1.5, -10);
     this.add('letitride', hr('LET IT RIDE', '#123d72'), 4, -10); this.add('caribbean', hr('CARIBBEAN STUD', '#0d5a34'), 9.5, -10);
-    this.add('paigow', hr('FORTUNE PAI GOW', '#5e1020'), 15, -10); this.add('war', hr('CASINO WAR', '#123d72'), 20, -10);
+    this.add('paigow', hr('PAI GOW POKER', '#5e1020'), 15, -10); this.add('war', hr('CASINO WAR', '#123d72'), 20, -10);
+    this.add('fortunepaigow', hr('FORTUNE PAI GOW', '#4a1a5e'), -4.5, -4.5);
     this.add('minibac', hr('MINI BACCARAT', '#0d5a34'), -18, -4.5);
     this.add('baccarat', ov('BACCARAT', '#5e1020', 3.2, 1.6), -11, -4.5, 0, -1.4);
     this.add('roulette', roul(false), 1.5, -4.5, 0, -1.2); this.add('roulette-us', roul(true), 10, -4.5, 0, -1.2);
