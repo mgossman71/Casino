@@ -7,7 +7,7 @@ import { settleUTH, preflopRaise, equity, riverAdvice, BLIND_PAY, TRIPS_PAY } fr
 import { lirPay, ride3, ride4, LIR_PAY } from '../games/letitride/rules';
 import { settleCSP, cspAdvice, CSP_PAY } from '../games/caribbean/rules';
 import { settleWar, settleWarRound } from '../games/war/rules';
-import { pgDeck, houseWay, validSplit, settlePG, describe5, PGCard, Split } from '../games/paigow/rules';
+import { pgDeck, houseWay, validSplit, settlePG, describe5, PGCard, Split, fortune } from '../games/paigow/rules';
 import { el } from '../ui/dom';
 import { fmt } from '../ui/fmt';
 import { audio } from '../core/audio';
@@ -252,12 +252,12 @@ const lowName = (l: PGCard[]) => { const v = l.map((c) => (c.joker ? 'A' : c.ran
 
 export function mobilePaiGow(ctx: GameCtx): MGame {
   const lim = { min: 10, max: 200_000 };
-  const { t, top, spots } = frame(ctx, 'Pai Gow Poker', `${fmt(lim.min)} – ${fmt(lim.max)} · 5% commission on wins`,
-    `<p>You get 7 cards. Split them into a <b>5-card high hand</b> and a <b>2-card low hand</b>; the high hand must beat the low hand. Win both against the dealer and you win (less 5%); win one each and it's a push; the dealer wins ties.</p><p>The Joker is wild in straights and flushes, otherwise it counts as an Ace.</p><p>Tap two cards to make your low hand, or press <b>House way</b> to let the dealer set it the standard way.</p>`, 'pg');
+  const { t, top, spots } = frame(ctx, 'Fortune Pai Gow', `${fmt(lim.min)} – ${fmt(lim.max)} · 5% commission on wins`,
+    `<p>You get 7 cards. Split them into a <b>5-card high hand</b> and a <b>2-card low hand</b>; the high hand must beat the low hand. Win both against the dealer and you win (less 5%); win one each and it's a push; the dealer wins ties.</p><p>The Joker is wild in straights and flushes, otherwise it counts as an Ace.</p><p><b>Fortune</b> is an optional side bet on the best hand in your 7 cards: Straight 2:1, Trips 3:1, Flush 4:1, Full House 5:1, Quads 25:1, Straight Flush 50:1, natural Royal 150:1, Five Aces 400:1, 7-card straight flush 1,000:1 (8,000:1 without the joker). House edge ≈7.8%.</p><p>Tap two cards to make your low hand, or press <b>House way</b> to let the dealer set it the standard way.</p>`, 'pg');
   const dealerHigh = handRow(top, 'DEALER HIGH', 'dhi'), dealerLow = handRow(top, 'DEALER LOW', 'dlo');
   const mine = handRow(top, 'YOUR 7 CARDS · tap 2 for the low hand', 'mine');
   const b = new BetSpots(t, ctx.bank, lim);
-  const row = el('div', 'ps-row', '', spots); b.add(row, 'bet', 'BET', 'even money less 5%', 'main');
+  const row = el('div', 'ps-row', '', spots); b.add(row, 'fortune', 'FORTUNE', 'up to 8,000:1'); b.add(row, 'bet', 'BET', 'even money less 5%', 'main');
   let seven: PGCard[] = [], low = new Set<number>(), dSeven: PGCard[] = [], alive = true, cardEls: HTMLElement[] = [];
   b.onChange = () => { if (b.locked) return; t.bet(b.total() ? `Bet <b>${fmt(b.total())}</b>` : 'Pick a chip, then tap Bet'); t.actions(b.buttons({ label: 'DEAL', disabled: !b.bets.bet || b.bets.bet < lim.min, onClick: () => void deal() })); t.hint('Place your bet', 'Pai Gow is slow and steady: about 40% of hands push.'); };
   const split = (): Split => ({ low: [...low].map((i) => seven[i]), high: seven.filter((_, i) => !low.has(i)) });
@@ -289,11 +289,12 @@ export function mobilePaiGow(ctx: GameCtx): MGame {
     for (const c of dw.high) { dealerHigh.cards.appendChild(pgEl(c)); audio.card(); await sleep(90); }
     for (const c of dw.low) { dealerLow.cards.appendChild(pgEl(c)); audio.card(); await sleep(90); }
     dealerHigh.cap(describe5(dw.high)); dealerLow.cap(lowName(dw.low));
-    const r = settlePG(p, dw, b.bets.bet), staked = b.bets.bet;
-    if (r.returned > 0) ctx.bank.pay('paigow', Math.round(r.returned * 100) / 100, r.returned > staked ? 'win' : 'push');
-    resultBanner(t.felt, Math.round((r.returned - staked) * 100) / 100, r.returned > staked ? 'YOU WIN' : r.returned === staked ? 'PUSH' : 'DEALER WINS'); mtoast(r.note);
+    const r = settlePG(p, dw, b.bets.bet), f = fortune(seven, b.bets.fortune ?? 0), staked = b.total(), paid = Math.round((r.returned + f.returned) * 100) / 100;
+    if (paid > 0) ctx.bank.pay('paigow', paid, paid > staked ? 'win' : 'push');
+    const net = Math.round((paid - staked) * 100) / 100;
+    resultBanner(t.felt, net, f.name ? 'FORTUNE!' : r.returned > b.bets.bet ? 'YOU WIN' : r.returned === b.bets.bet ? 'PUSH' : 'DEALER WINS'); mtoast(r.note + (b.bets.fortune ? (f.name ? ` · Fortune: ${f.name} pays ${f.pays}:1` : ' · Fortune loses') : ''));
     await sleep(1500); if (!alive) return;
-    b.end(); t.showTray(true); lastLine(t, Math.round((r.returned - staked) * 100) / 100);
+    b.end(); t.showTray(true); lastLine(t, net);
   }
   b.refresh();
   return { dispose() { alive = false; t.dispose(); } };

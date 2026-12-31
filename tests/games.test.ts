@@ -8,7 +8,7 @@ import { settle3, shouldPlay } from '../src/games/threecard/rules';
 import { settleUTH, preflopRaise } from '../src/games/uth/rules';
 import { lirPay, ride3 } from '../src/games/letitride/rules';
 import { settleCSP, qualifies } from '../src/games/caribbean/rules';
-import { eval5j, houseWay, validSplit, JOKER, PGCard } from '../src/games/paigow/rules';
+import { eval5j, houseWay, validSplit, JOKER, PGCard, fortune } from '../src/games/paigow/rules';
 import { sicboBets, settleSB } from '../src/games/sicbo/rules';
 import { WHEEL, edgeFor } from '../src/games/bigsix/rules';
 import { kenoRTP } from '../src/games/keno/rules';
@@ -99,6 +99,18 @@ describe('poker table games', () => {
     expect(lirPay(parse('9S 9D 2C 5H 7S'))).toBe(0);
     expect(ride3(parse('JS JD 4C')).ride).toBe(true);
     expect(ride3(parse('2S 7D 9C')).ride).toBe(false);
+  });
+  it('fortune pai gow side bet', () => {
+    const h = (s: string, j = false) => [...parse(s), ...(j ? [JOKER] : [])] as PGCard[];
+    expect(fortune(h('2S 3S 4S 5S 6S 7S 8S'), 10).pays).toBe(8000);
+    expect(fortune(h('2S 3S 4S 6S 7S 8S', true), 10).pays).toBe(1000);
+    expect(fortune(h('AS AD AC AH 2S 7D', true), 10).pays).toBe(400);
+    expect(fortune(h('AS KS QS JS TS KD QD'), 10).pays).toBe(2000);
+    expect(fortune(h('AS KS QS JS TS 2D 3D'), 10).pays).toBe(150);
+    expect(fortune(h('KS QS JS TS 2D 3D', true), 10).pays).toBe(50);
+    expect(fortune(h('9S 9D 9C 4H 4S 2D 7C'), 10).returned).toBe(60);
+    expect(fortune(h('9S 9D 2C 4H 5S JD KC'), 10).returned).toBe(0);
+    expect(fortune(h('9S 8D 7C 6H 2S JD KC', true), 10).pays).toBe(2);
   });
   it('caribbean stud', () => {
     expect(qualifies(parse('AS KD 4C 5H 7S'))).toBe(true);

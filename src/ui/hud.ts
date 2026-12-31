@@ -30,7 +30,7 @@ export function modal(title: string, html: string): HTMLDivElement {
   return m;
 }
 
-const NAMES: Record<string, string> = { blackjack: 'Blackjack', spanish21: 'Spanish 21', threecard: 'Three Card Poker', uth: "Ultimate Texas Hold'em", letitride: 'Let It Ride', caribbean: 'Caribbean Stud', paigow: 'Pai Gow Poker', war: 'Casino War', baccarat: 'Baccarat', minibac: 'Mini Baccarat', craps: 'Craps', 'roulette-us': 'American Roulette', 'roulette-eu': 'European Roulette', sicbo: 'Sic Bo', bigsix: 'Big Six Wheel', slots: 'Slots', videopoker: 'Video Poker', keno: 'Keno', holdem: "Hold'em Poker Room" };
+const NAMES: Record<string, string> = { blackjack: 'Blackjack', spanish21: 'Spanish 21', threecard: 'Three Card Poker', uth: "Ultimate Texas Hold'em", letitride: 'Let It Ride', caribbean: 'Caribbean Stud', paigow: 'Fortune Pai Gow Poker', war: 'Casino War', baccarat: 'Baccarat', minibac: 'Mini Baccarat', craps: 'Craps', 'roulette-us': 'American Roulette', 'roulette-eu': 'European Roulette', sicbo: 'Sic Bo', bigsix: 'Big Six Wheel', slots: 'Slots', videopoker: 'Video Poker', keno: 'Keno', holdem: "Hold'em Poker Room" };
 
 export class Hud {
   bar: HTMLDivElement;

@@ -100,7 +100,7 @@ const LEGACY: Record<string, { title: string; make: (ctx: Ctx) => Shell }> = {
   uth: { title: "Ultimate Texas Hold'em", make: (c) => new UltimateTexas(c, O) },
   letitride: { title: 'Let It Ride', make: (c) => new LetItRide(c, O) },
   caribbean: { title: 'Caribbean Stud Poker', make: (c) => new CaribbeanStud(c, O) },
-  paigow: { title: 'Pai Gow Poker', make: (c) => new PaiGow(c, O) },
+  paigow: { title: 'Fortune Pai Gow Poker', make: (c) => new PaiGow(c, O) },
   war: { title: 'Casino War', make: (c) => new CasinoWar(c, O) },
   baccarat: { title: 'Baccarat', make: (c) => new Baccarat(c, O) },
   minibac: { title: 'Mini Baccarat', make: (c) => new Baccarat(c, O, 0, true) },
